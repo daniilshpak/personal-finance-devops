@@ -1,5 +1,6 @@
 const express = require("express");
 const cors = require("cors");
+const prisma = require("./prismaClient");
 
 const accountsRouter = require("./routes/accounts");
 const transactionsRouter = require("./routes/transactions");
@@ -14,6 +15,20 @@ const app = express();
 
 app.use(cors({ origin: process.env.CORS_ORIGIN ?? "http://localhost:5173" }));
 app.use(express.json());
+
+// Health endpoints
+app.get("/health", (req, res) => {
+  res.status(200).json({ status: "ok" });
+});
+
+app.get("/ready", async (req, res) => {
+  try {
+    await prisma.$queryRaw`SELECT 1`;
+    res.status(200).json({ status: "ready" });
+  } catch (error) {
+    res.status(503).json({ status: "not ready" });
+  }
+});
 
 app.use("/api/accounts", accountsRouter);
 app.use("/api/transactions", transactionsRouter);
