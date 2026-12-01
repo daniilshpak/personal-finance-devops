@@ -140,3 +140,20 @@ jobs:
       - name: Run E2E tests
         working-directory: e2e
         run: npm test
+
+  docker-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: [client, server, e2e]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build frontend image
+        run: docker build -t finance-frontend:ci ./client
+
+      - name: Build backend image
+        run: docker build -t finance-backend:ci ./server
+
+      - name: Build migration image
+        run: docker build --target migration -t finance-migration:ci ./server
