@@ -156,4 +156,40 @@ jobs:
         run: docker build -t finance-backend:ci ./server
 
       - name: Build migration image
+        id: build-migration
         run: docker build --target migration -t finance-migration:ci ./server
+
+      - name: Scan frontend image
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          version: v0.76.2
+          image-ref: finance-frontend:ci
+          scan-type: image
+          scanners: vuln
+          format: table
+          severity: HIGH,CRITICAL
+          exit-code: '1'
+
+      - name: Scan backend image
+        if: ${{ !cancelled() && steps.build-migration.outcome == 'success' }}
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          skip-setup-trivy: true
+          image-ref: finance-backend:ci
+          scan-type: image
+          scanners: vuln
+          format: table
+          severity: HIGH,CRITICAL
+          exit-code: '1'
+
+      - name: Scan migration image
+        if: ${{ !cancelled() && steps.build-migration.outcome == 'success' }}
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          skip-setup-trivy: true
+          image-ref: finance-migration:ci
+          scan-type: image
+          scanners: vuln
+          format: table
+          severity: HIGH,CRITICAL
+          exit-code: '1'
