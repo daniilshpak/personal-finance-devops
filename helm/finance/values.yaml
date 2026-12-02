@@ -1,0 +1,41 @@
+postgresql:
+  enabled: true
+
+  image:
+    repository: postgres
+    tag: "16"
+    pullPolicy: IfNotPresent
+
+  port: 5432
+  database: finance_db
+
+  existingSecret: finance-db-secret
+
+  persistence:
+    size: 2Gi
+    storageClass: standard
+
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+migration:
+  enabled: true
+  image:
+    repository: finance-migration
+    tag: local
+    pullPolicy: IfNotPresent
+  existingSecret: finance-db-secret
+  backoffLimit: 3
+  activeDeadlineSeconds: 300
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
