@@ -14,7 +14,14 @@ RUN npx prisma generate
 # Migration stage
 FROM builder AS migration
 
-CMD ["npx", "prisma", "migrate", "deploy"]
+RUN apk upgrade --no-cache && \
+    rm -rf /usr/local/lib/node_modules/npm \
+           /usr/local/bin/npm \
+           /usr/local/bin/npx
+
+USER node
+
+CMD ["node", "node_modules/prisma/build/index.js", "migrate", "deploy"]
 
 
 # Production dependencies
@@ -25,6 +32,11 @@ RUN npm prune --omit=dev
 
 # Runtime stage
 FROM node:22-alpine AS runtime
+
+RUN apk upgrade --no-cache && \
+    rm -rf /usr/local/lib/node_modules/npm \
+           /usr/local/bin/npm \
+           /usr/local/bin/npx
 
 WORKDIR /app/
 
@@ -39,4 +51,4 @@ ENV NODE_ENV=production
 
 USER node
 
-CMD ["npm", "start"]
+CMD ["node", "src/index.js"]
