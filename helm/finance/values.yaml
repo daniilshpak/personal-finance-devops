@@ -59,3 +59,22 @@ backend:
     limits:
       cpu: 500m
       memory: 512Mi
+
+frontend:
+  enabled: true
+  replicaCount: 1
+
+  image:
+    repository: finance-frontend
+    tag: local
+    pullPolicy: IfNotPresent
+
+  port: 80
+
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 128Mi
