@@ -86,3 +86,8 @@ frontend:
     limits:
       cpu: 200m
       memory: 128Mi
+
+ingress:
+  enabled: true
+  className: traefik
+  host: finance.test
