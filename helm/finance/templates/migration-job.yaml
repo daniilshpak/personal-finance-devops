@@ -12,6 +12,19 @@ spec:
         app: finance-migration
     spec:
       restartPolicy: Never
+      initContainers:
+        - name: wait-for-database
+          image: "{{ .Values.migration.waitForDatabase.image.repository }}:{{ .Values.migration.waitForDatabase.image.tag }}"
+          imagePullPolicy: {{ .Values.migration.waitForDatabase.image.pullPolicy }}
+          command:
+            - sh
+            - -c
+            - |
+              until pg_isready -h {{ .Values.migration.waitForDatabase.host }} -p {{ .Values.migration.waitForDatabase.port }}; do
+                echo "Waiting for PostgreSQL..."
+                sleep {{ .Values.migration.waitForDatabase.intervalSeconds }}
+              done
+              echo "PostgreSQL is ready."
       containers:
         - name: migration
           image: "{{ .Values.migration.image.repository }}:{{ .Values.migration.image.tag }}"

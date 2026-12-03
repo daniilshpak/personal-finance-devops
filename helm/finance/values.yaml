@@ -39,6 +39,14 @@ migration:
     limits:
       cpu: 500m
       memory: 512Mi
+  waitForDatabase:
+    image:
+      repository: postgres
+      tag: "16"
+      pullPolicy: IfNotPresent
+    host: postgresql
+    port: 5432
+    intervalSeconds: 2
 
 backend:
   enabled: true
