@@ -38,3 +38,21 @@ Selected technical issues encountered while building the project's DevOps infras
 **Related commits:**
 - [Improve container security](https://github.com/daniilshpak/personal-finance-devops/commit/a707b45)
 - [Integrate Trivy](https://github.com/daniilshpak/personal-finance-devops/commit/107bb9b)
+
+---
+
+## 3. Migration Job Startup Failure
+
+**Problem:** The migration job failed with Prisma error P1001 because it could not connect to PostgreSQL at `postgresql:5432`. A subsequent retry completed successfully.
+
+**Investigation:** Inspected pod and job statuses using `kubectl` and analyzed migration container logs. Identified database readiness as the likely cause.
+
+**Resolution:**
+- Added an init container to the migration pod.
+- Used `pg_isready` to check PostgreSQL availability.
+- Delayed migration execution until PostgreSQL accepted connections.
+
+**Verification:** The init container detected that PostgreSQL was unavailable during startup and waited until it became ready. The migration job completed on the first attempt without any failed migration pods.
+
+**Related commits:**
+- [Fix migration startup failure](https://github.com/daniilshpak/personal-finance-devops/commit/89bb481)
