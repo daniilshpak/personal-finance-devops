@@ -1,0 +1,4 @@
+resource_group_name  = "your-tfstate-resource-group"
+storage_account_name = "your-storage-account"
+container_name       = "tfstate"
+key                  = "finance.tfstate"
