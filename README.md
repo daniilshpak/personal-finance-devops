@@ -1,9 +1,12 @@
-Personal Finance — DevOps Project
+# Personal Finance | DevOps Project
 
-🚧 Currently in development.
+![Status](https://img.shields.io/badge/Status-In%20Development-orange)
 
-A personal project focused on building DevOps infrastructure for a full-stack finance application.
+A personal DevOps project focused on building infrastructure
+for a full-stack finance application.
 
 Full documentation and architecture overview coming soon.
 
-Based on the original Personal Finance App.
+---
+
+Based on the original [Personal Finance App](https://github.com/Arquid/personal-finance-app).
