@@ -1,0 +1,10 @@
+{{- if .Values.backend.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: backend-config
+data:
+  NODE_ENV: {{ .Values.backend.config.NODE_ENV | quote }}
+  PORT: {{ .Values.backend.port | quote }}
+  CORS_ORIGIN: {{ .Values.backend.config.CORS_ORIGIN | quote }}
+{{- end }}

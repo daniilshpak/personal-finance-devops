@@ -1,0 +1,99 @@
+postgresql:
+  enabled: true
+
+  image:
+    repository: postgres
+    tag: "16"
+    pullPolicy: IfNotPresent
+
+  port: 5432
+  database: finance_db
+
+  existingSecret: finance-db-secret
+
+  persistence:
+    size: 2Gi
+    storageClass: standard
+
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+migration:
+  enabled: true
+  image:
+    repository: finance-migration
+    tag: local
+    pullPolicy: IfNotPresent
+  existingSecret: finance-db-secret
+  backoffLimit: 3
+  activeDeadlineSeconds: 300
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+  waitForDatabase:
+    image:
+      repository: postgres
+      tag: "16"
+      pullPolicy: IfNotPresent
+    host: postgresql
+    port: 5432
+    intervalSeconds: 2
+
+backend:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: finance-backend
+    tag: local
+    pullPolicy: IfNotPresent
+  port: 4000
+  existingSecret: finance-db-secret
+  config:
+    NODE_ENV: production
+    CORS_ORIGIN: http://localhost:8080
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+  autoscaling:
+    enabled: true
+    minReplicas: 1
+    maxReplicas: 5
+    targetCPUUtilizationPercentage: 60
+
+frontend:
+  enabled: true
+  replicaCount: 1
+
+  image:
+    repository: finance-frontend
+    tag: local
+    pullPolicy: IfNotPresent
+
+  port: 80
+
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 128Mi
+
+ingress:
+  enabled: true
+  className: traefik
+  host: finance.test
