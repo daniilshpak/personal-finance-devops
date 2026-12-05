@@ -29,3 +29,24 @@ module "aks" {
   node_count = 1
   vm_size    = "Standard_D4as_v5"
 }
+
+module "postgresql" {
+  source = "../modules/postgresql"
+
+  resource_group_name = module.resource_group.name
+  location            = module.resource_group.location
+  server_name         = "${var.project_name}-${var.environment}-postgresql"
+
+  subnet_id           = module.networking.postgresql_subnet_id
+  private_dns_zone_id = module.networking.postgresql_private_dns_zone_id
+
+  administrator_login    = "financeadmin"
+  administrator_password = var.postgresql_admin_password
+
+  database_name = "finance_db"
+  sku_name      = "B_Standard_B1ms"
+  storage_mb    = 32768
+
+  # Ensure the private DNS zone is linked to the VNet before server creation.
+  depends_on = [module.networking]
+}

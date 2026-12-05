@@ -20,3 +20,9 @@ variable "environment" {
   type        = string
   default     = "production"
 }
+
+variable "postgresql_admin_password" {
+  description = "PostgreSQL administrator password"
+  type        = string
+  sensitive   = true
+}
