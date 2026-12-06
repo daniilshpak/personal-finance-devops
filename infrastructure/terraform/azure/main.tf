@@ -50,3 +50,11 @@ module "postgresql" {
   # Ensure the private DNS zone is linked to the VNet before server creation.
   depends_on = [module.networking]
 }
+
+module "key_vault" {
+  source = "../modules/key-vault"
+
+  resource_group_name = module.resource_group.name
+  location            = module.resource_group.location
+  key_vault_name      = "${var.project_name}-${var.environment}-kv-ds"
+}
