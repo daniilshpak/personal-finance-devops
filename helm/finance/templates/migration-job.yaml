@@ -10,7 +10,13 @@ spec:
     metadata:
       labels:
         app: finance-migration
+        {{- if .Values.workloadIdentity.enabled }}
+        azure.workload.identity/use: "true"
+        {{- end }}
     spec:
+      {{- if .Values.workloadIdentity.enabled }}
+      serviceAccountName: finance-migration
+      {{- end }}
       restartPolicy: Never
       initContainers:
         - name: wait-for-database
@@ -33,8 +39,27 @@ spec:
             - name: DATABASE_URL
               valueFrom:
                 secretKeyRef:
+                  {{- if .Values.workloadIdentity.enabled }}
+                  name: finance-migration-secret
+                  {{- else }}
                   name: {{ .Values.migration.existingSecret }}
+                  {{- end }}
                   key: DATABASE_URL
           resources:
             {{- toYaml .Values.migration.resources | nindent 12 }}
+          {{- if .Values.workloadIdentity.enabled }}
+          volumeMounts:
+            - name: keyvault-secrets
+              mountPath: /mnt/secrets-store
+              readOnly: true
+          {{- end }}
+      {{- if .Values.workloadIdentity.enabled }}
+      volumes:
+        - name: keyvault-secrets
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: finance-migration-keyvault
+      {{- end }}
 {{- end }}
