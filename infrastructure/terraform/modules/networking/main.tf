@@ -17,6 +17,7 @@ resource "azurerm_subnet" "postgresql" {
   resource_group_name  = var.resource_group_name
   virtual_network_name = azurerm_virtual_network.this.name
   address_prefixes     = var.postgresql_subnet_address_prefixes
+  service_endpoints    = ["Microsoft.Storage"]
 
   # Required for PostgreSQL Flexible Server private VNet integration.
   delegation {
