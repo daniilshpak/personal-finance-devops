@@ -18,6 +18,14 @@ resource "azurerm_kubernetes_cluster" "this" {
   dns_prefix          = var.cluster_name
   sku_tier            = "Free"
 
+  oidc_issuer_enabled       = true
+  workload_identity_enabled = true
+
+  key_vault_secrets_provider {
+    secret_rotation_enabled  = true
+    secret_rotation_interval = "2m"
+  }
+
   default_node_pool {
     name                 = "system"
     node_count           = var.node_count
