@@ -14,7 +14,13 @@ spec:
     metadata:
       labels:
         app: backend
+        {{- if .Values.workloadIdentity.enabled }}
+        azure.workload.identity/use: "true"
+        {{- end }}
     spec:
+      {{- if .Values.workloadIdentity.enabled }}
+      serviceAccountName: finance-backend
+      {{- end }}
       containers:
         - name: backend
           image: "{{ .Values.backend.image.repository }}:{{ .Values.backend.image.tag }}"
@@ -29,7 +35,11 @@ spec:
             - name: DATABASE_URL
               valueFrom:
                 secretKeyRef:
+                  {{- if .Values.workloadIdentity.enabled }}
+                  name: finance-backend-secret
+                  {{- else }}
                   name: {{ .Values.backend.existingSecret }}
+                  {{- end }}
                   key: DATABASE_URL
           startupProbe:
             httpGet:
@@ -51,4 +61,19 @@ spec:
             failureThreshold: 3
           resources:
             {{- toYaml .Values.backend.resources | nindent 12 }}
+          {{- if .Values.workloadIdentity.enabled }}
+          volumeMounts:
+            - name: keyvault-secrets
+              mountPath: /mnt/secrets-store
+              readOnly: true
+          {{- end }}
+      {{- if .Values.workloadIdentity.enabled }}
+      volumes:
+        - name: keyvault-secrets
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: finance-backend-keyvault
+      {{- end }}
 {{- end }}
