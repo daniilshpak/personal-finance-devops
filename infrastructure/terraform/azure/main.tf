@@ -58,3 +58,27 @@ module "key_vault" {
   location            = module.resource_group.location
   key_vault_name      = "${var.project_name}-${var.environment}-kv-ds"
 }
+
+module "backend_identity" {
+  source = "../modules/workload-identity"
+
+  resource_group_name  = module.resource_group.name
+  location             = module.resource_group.location
+  identity_name        = "${var.project_name}-${var.environment}-backend-identity"
+  oidc_issuer_url      = module.aks.oidc_issuer_url
+  namespace            = "finance"
+  service_account_name = "finance-backend"
+  secret_scope         = "${module.key_vault.key_vault_id}/secrets/backend-database-url"
+}
+
+module "migration_identity" {
+  source = "../modules/workload-identity"
+
+  resource_group_name  = module.resource_group.name
+  location             = module.resource_group.location
+  identity_name        = "${var.project_name}-${var.environment}-migration-identity"
+  oidc_issuer_url      = module.aks.oidc_issuer_url
+  namespace            = "finance"
+  service_account_name = "finance-migration"
+  secret_scope         = "${module.key_vault.key_vault_id}/secrets/migration-database-url"
+}
