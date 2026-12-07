@@ -2,7 +2,9 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: finance-migration-{{ .Release.Revision }}
+  name: finance-migration-{{ .Values.migration.image.tag | sha256sum | trunc 12 }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
 spec:
   backoffLimit: {{ .Values.migration.backoffLimit }}
   activeDeadlineSeconds: {{ .Values.migration.activeDeadlineSeconds }}
