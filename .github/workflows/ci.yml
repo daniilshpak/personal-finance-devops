@@ -14,6 +14,26 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  helm:
+    name: Helm validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Helm
+        uses: azure/setup-helm@v4
+        with:
+          version: v4.3.0
+
+      - name: Validate local Helm configuration
+        run: helm lint ./helm/finance -f helm/finance/values-local.yaml
+
+      - name: Validate Azure Helm configuration
+        run: helm lint ./helm/finance -f helm/finance/values-azure.yaml
+
   client:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -144,7 +164,7 @@ jobs:
   docker-build:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    needs: [client, server, e2e]
+    needs: [client, server, e2e, helm]
     permissions:
       contents: read
       packages: write
