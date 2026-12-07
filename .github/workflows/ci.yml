@@ -33,7 +33,7 @@ jobs:
 
       - name: Validate Azure Helm configuration
         run: helm lint ./helm/finance -f helm/finance/values-azure.yaml
-        
+
   client:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -164,7 +164,7 @@ jobs:
   docker-build:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    needs: [client, server, e2e]
+    needs: [client, server, e2e, helm]
     permissions:
       contents: read
       packages: write
