@@ -1,36 +1,30 @@
 postgresql:
   enabled: false
-
 workloadIdentity:
   enabled: true
   backendClientId: "63e14b74-c4fb-4a87-a791-4dc47b6d150e"
   migrationClientId: "bea374a3-1306-4540-a60b-e62de18cc2b4"
-
 keyVault:
   name: finance-production-kv-ds
   tenantId: "71a5339b-cc3f-4635-ac72-08cda1620a6b"
   backendSecretName: backend-database-url
   migrationSecretName: migration-database-url
-
 backend:
   image:
     repository: ghcr.io/daniilshpak/finance-backend
-    tag: e1b022c6c0df15e4f2496246738e3ef688fda18e
+    tag: ddbd7e92f929a12e3dc0029e86ef4657c561b59f
     pullPolicy: IfNotPresent
-
 frontend:
   image:
     repository: ghcr.io/daniilshpak/finance-frontend
-    tag: e1b022c6c0df15e4f2496246738e3ef688fda18e
+    tag: ddbd7e92f929a12e3dc0029e86ef4657c561b59f
     pullPolicy: IfNotPresent
-
 migration:
   image:
     repository: ghcr.io/daniilshpak/finance-migration
-    tag: e1b022c6c0df15e4f2496246738e3ef688fda18e
+    tag: ddbd7e92f929a12e3dc0029e86ef4657c561b59f
     pullPolicy: IfNotPresent
   waitForDatabase:
     host: finance-production-postgresql.postgres.database.azure.com
-
 ingress:
   enabled: false
