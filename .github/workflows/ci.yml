@@ -45,10 +45,11 @@ jobs:
           echo "Changed files:"
           echo "$CHANGED_FILES"
 
-          if [[ "$CHANGED_FILES" == "helm/finance/values-azure.yaml" ]]; then
-            echo "build_required=false" >> "$GITHUB_OUTPUT"
-          else
+          # Rebuild images only when application or CI files change.
+          if grep -Eq '^(client/|server/|\.github/workflows/ci\.yml$)' <<< "$CHANGED_FILES"; then
             echo "build_required=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "build_required=false" >> "$GITHUB_OUTPUT"
           fi
 
   helm:
