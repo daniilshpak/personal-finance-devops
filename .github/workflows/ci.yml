@@ -14,6 +14,43 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+
+  changes:
+    name: Detect changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    outputs:
+      build_required: ${{ steps.detect.outputs.build_required }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Detect changed files
+        id: detect
+        env:
+          BEFORE_SHA: ${{ github.event.before }}
+          CURRENT_SHA: ${{ github.sha }}
+        run: |
+          if [[ "${{ github.event_name }}" != "push" ]]; then
+            echo "build_required=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          CHANGED_FILES=$(git diff --name-only "$BEFORE_SHA" "$CURRENT_SHA")
+
+          echo "Changed files:"
+          echo "$CHANGED_FILES"
+
+          if [[ "$CHANGED_FILES" == "helm/finance/values-azure.yaml" ]]; then
+            echo "build_required=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "build_required=true" >> "$GITHUB_OUTPUT"
+          fi
+
   helm:
     name: Helm validation
     runs-on: ubuntu-latest
@@ -164,7 +201,8 @@ jobs:
   docker-build:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    needs: [client, server, e2e, helm]
+    needs: [client, server, e2e, helm, changes]
+    if: needs.changes.outputs.build_required == 'true'
     permissions:
       contents: read
       packages: write
@@ -233,3 +271,73 @@ jobs:
             docker tag "finance-${component}:ci" "$IMAGE"
             docker push "$IMAGE"
           done
+
+  update-image-tags:
+    name: Update GitOps image tags
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    needs: docker-build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITOPS_TOKEN }}
+          fetch-depth: 0
+
+      - name: Update image tags
+        env:
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          yq -i '
+            .backend.image.tag = strenv(IMAGE_TAG) |
+            .frontend.image.tag = strenv(IMAGE_TAG) |
+            .migration.image.tag = strenv(IMAGE_TAG)
+          ' helm/finance/values-azure.yaml
+
+      - name: Create GitOps commit
+        env:
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git switch -c "gitops/update-${IMAGE_TAG}"
+
+          git add helm/finance/values-azure.yaml
+          git commit -m "chore(gitops): update image tags to ${IMAGE_TAG}"
+          git push --force-with-lease origin "gitops/update-${IMAGE_TAG}"
+
+      - name: Create pull request and enable auto-merge
+        env:
+          GH_TOKEN: ${{ secrets.GITOPS_TOKEN }}
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          BRANCH="gitops/update-${IMAGE_TAG}"
+
+          PR_URL=$(gh pr list \
+            --base main \
+            --head "$BRANCH" \
+            --state open \
+            --json url \
+            --jq '.[0].url // empty')
+
+          if [[ -z "$PR_URL" ]]; then
+            PR_URL=$(gh pr create \
+              --base main \
+              --head "$BRANCH" \
+              --title "chore(gitops): update image tags" \
+              --body "Update frontend, backend and migration images to ${IMAGE_TAG}.")
+          fi
+
+          gh pr merge "$PR_URL" --auto --squash
+
+      - name: Verify latest main revision
+        run: |
+          git fetch origin main
+
+          if [[ "$(git rev-parse origin/main)" != "$GITHUB_SHA" ]]; then
+            echo "A newer revision exists on main."
+            exit 1
+          fi
