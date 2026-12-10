@@ -97,6 +97,12 @@ ingress:
   enabled: true
   className: traefik
   host: finance.test
+  tls:
+    enabled: false
+    secretName: ""
+  basicAuth:
+    enabled: false
+    secretName: ""
 
 workloadIdentity:
   enabled: false

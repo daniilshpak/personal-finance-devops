@@ -27,4 +27,12 @@ migration:
   waitForDatabase:
     host: finance-production-postgresql.postgres.database.azure.com
 ingress:
-  enabled: false
+  enabled: true
+  className: traefik
+  host: finance-devops.cloud
+  tls:
+    enabled: true
+    secretName: finance-tls
+  basicAuth:
+    enabled: true
+    secretName: finance-basic-auth
