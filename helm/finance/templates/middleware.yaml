@@ -1,0 +1,10 @@
+{{- if and .Values.ingress.enabled .Values.ingress.basicAuth.enabled }}
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: finance-basic-auth
+spec:
+  basicAuth:
+    secret: {{ .Values.ingress.basicAuth.secretName }}
+    removeHeader: true
+{{- end }}
