@@ -12,7 +12,15 @@ RUN npx prisma generate
 
 
 # Migration stage
-FROM builder AS migration
+FROM node:22-alpine AS migration
+
+WORKDIR /app/
+
+COPY migration/package*.json ./
+RUN npm ci --omit=dev && npm cache clean --force
+
+COPY prisma/schema.prisma ./prisma/
+COPY prisma/migrations/ ./prisma/migrations/
 
 RUN apk upgrade --no-cache && \
     rm -rf /usr/local/lib/node_modules/npm \
@@ -24,7 +32,7 @@ USER node
 CMD ["node", "node_modules/prisma/build/index.js", "migrate", "deploy"]
 
 
-# Production dependencies
+# Production dependencies stage
 FROM builder AS production-deps
 
 RUN npm prune --omit=dev
