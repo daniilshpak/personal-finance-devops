@@ -10,3 +10,5 @@ Full documentation and architecture overview coming soon.
 ---
 
 Based on the original [Personal Finance App](https://github.com/Arquid/personal-finance-app).
+
+<!-- Selective docs build test -->
