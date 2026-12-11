@@ -32,6 +32,12 @@ USER node
 CMD ["node", "node_modules/prisma/build/index.js", "migrate", "deploy"]
 
 
+# Production dependencies stage
+FROM builder AS production-deps
+
+RUN npm prune --omit=dev
+
+
 # Runtime stage
 FROM node:22-alpine AS runtime
 
