@@ -51,4 +51,4 @@ ENV NODE_ENV=production
 
 USER node
 
-CMD ["node", "src/index.js"]
+CMD ["node", "src/index.js"]# Selective backend build test
