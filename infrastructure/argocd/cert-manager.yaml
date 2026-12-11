@@ -1,0 +1,41 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: cert-manager
+  namespace: argocd
+spec:
+  project: default
+
+  sources:
+    - repoURL: https://charts.jetstack.io
+      chart: cert-manager
+      targetRevision: v1.21.3
+      helm:
+        releaseName: cert-manager
+        valueFiles:
+          - $values/helm/cert-manager/values-azure.yaml
+
+    - repoURL: https://github.com/daniilshpak/personal-finance-devops.git
+      targetRevision: main
+      ref: values
+
+  ignoreDifferences:
+    - group: admissionregistration.k8s.io
+      kind: ValidatingWebhookConfiguration
+      name: cert-manager-webhook
+      jqPathExpressions:
+        - '.webhooks[].namespaceSelector.matchExpressions[] | select(.key == "control-plane")'
+        - '.webhooks[].namespaceSelector.matchExpressions[] | select(.key == "kubernetes.azure.com/managedby")'
+
+  syncPolicy:
+    automated:
+      enabled: true
+      selfHeal: true
+      prune: false
+    syncOptions:
+      - ServerSideApply=true
+      - RespectIgnoreDifferences=true
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: cert-manager
