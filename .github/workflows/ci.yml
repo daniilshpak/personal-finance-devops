@@ -11,7 +11,7 @@ permissions:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
 
@@ -21,6 +21,8 @@ jobs:
     timeout-minutes: 5
 
     outputs:
+      frontend_changed: ${{ steps.detect.outputs.frontend_changed }}
+      backend_changed: ${{ steps.detect.outputs.backend_changed }}
       build_required: ${{ steps.detect.outputs.build_required }}
 
     steps:
@@ -32,25 +34,67 @@ jobs:
       - name: Detect changed files
         id: detect
         env:
-          BEFORE_SHA: ${{ github.event.before }}
           CURRENT_SHA: ${{ github.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
-          if [[ "${{ github.event_name }}" != "push" ]]; then
-            echo "build_required=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
+          FRONTEND=false
+          BACKEND=false
 
-          CHANGED_FILES=$(git diff --name-only "$BEFORE_SHA" "$CURRENT_SHA")
+          if [[ "${{ github.event_name }}" == "pull_request" ]]; then
+            CHANGED_FILES=$(git diff --name-only --no-renames "$BASE_SHA...$HEAD_SHA")
 
-          echo "Changed files:"
-          echo "$CHANGED_FILES"
+            if grep -Eq '^(client/|\.github/workflows/ci\.yml$)' <<< "$CHANGED_FILES"; then
+              FRONTEND=true
+            fi
 
-          # Rebuild images only when application or CI files change.
-          if grep -Eq '^(client/|server/|\.github/workflows/ci\.yml$)' <<< "$CHANGED_FILES"; then
-            echo "build_required=true" >> "$GITHUB_OUTPUT"
+            if grep -Eq '^(server/|\.github/workflows/ci\.yml$)' <<< "$CHANGED_FILES"; then
+              BACKEND=true
+            fi
           else
-            echo "build_required=false" >> "$GITHUB_OUTPUT"
+            FRONTEND_SHA=$(yq -r '.frontend.image.tag' helm/finance/values-azure.yaml)
+            BACKEND_SHA=$(yq -r '.backend.image.tag' helm/finance/values-azure.yaml)
+            MIGRATION_SHA=$(yq -r '.migration.image.tag' helm/finance/values-azure.yaml)
+
+            component_changed() {
+              local image_sha="$1"
+              local component_path="$2"
+
+              if ! git cat-file -e "${image_sha}^{commit}" 2>/dev/null; then
+                return 0
+              fi
+
+              if git diff --quiet "$image_sha" "$CURRENT_SHA" -- \
+                "$component_path" .github/workflows/ci.yml; then
+                return 1
+              else
+                return 0
+              fi
+            }
+
+            if component_changed "$FRONTEND_SHA" client/; then
+              FRONTEND=true
+            fi
+
+            if component_changed "$BACKEND_SHA" server/ || \
+               component_changed "$MIGRATION_SHA" server/; then
+              BACKEND=true
+            fi
           fi
+
+          BUILD_REQUIRED=false
+
+          if [[ "$FRONTEND" == "true" || "$BACKEND" == "true" ]]; then
+            BUILD_REQUIRED=true
+          fi
+
+          echo "Frontend changed: $FRONTEND"
+          echo "Backend changed: $BACKEND"
+          echo "Build required: $BUILD_REQUIRED"
+
+          echo "frontend_changed=$FRONTEND" >> "$GITHUB_OUTPUT"
+          echo "backend_changed=$BACKEND" >> "$GITHUB_OUTPUT"
+          echo "build_required=$BUILD_REQUIRED" >> "$GITHUB_OUTPUT"
 
   helm:
     name: Helm validation
@@ -78,6 +122,7 @@ jobs:
     defaults:
       run:
         working-directory: client
+
     steps:
       - uses: actions/checkout@v4
 
@@ -102,6 +147,7 @@ jobs:
     defaults:
       run:
         working-directory: server
+
     services:
       postgres:
         image: postgres:16
@@ -116,6 +162,7 @@ jobs:
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
+
     steps:
       - uses: actions/checkout@v4
 
@@ -143,6 +190,7 @@ jobs:
   e2e:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+
     services:
       postgres:
         image: postgres:16
@@ -157,6 +205,7 @@ jobs:
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
+
     steps:
       - uses: actions/checkout@v4
 
@@ -204,6 +253,7 @@ jobs:
     timeout-minutes: 15
     needs: [client, server, e2e, helm, changes]
     if: needs.changes.outputs.build_required == 'true'
+
     permissions:
       contents: read
       packages: write
@@ -212,19 +262,27 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Build frontend image
+        if: needs.changes.outputs.frontend_changed == 'true'
         run: docker build -t finance-frontend:ci ./client
 
       - name: Build backend image
+        if: needs.changes.outputs.backend_changed == 'true'
         run: docker build -t finance-backend:ci ./server
 
       - name: Build migration image
-        id: build-migration
+        if: needs.changes.outputs.backend_changed == 'true'
         run: docker build --target migration -t finance-migration:ci ./server
 
-      - name: Scan frontend image
-        uses: aquasecurity/trivy-action@v0.36.0
+      - name: Set up Trivy
+        uses: aquasecurity/setup-trivy@v0.3.1
         with:
           version: v0.76.2
+
+      - name: Scan frontend image
+        if: needs.changes.outputs.frontend_changed == 'true'
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          skip-setup-trivy: true
           image-ref: finance-frontend:ci
           scan-type: image
           scanners: vuln
@@ -233,7 +291,7 @@ jobs:
           exit-code: '1'
 
       - name: Scan backend image
-        if: ${{ !cancelled() && steps.build-migration.outcome == 'success' }}
+        if: needs.changes.outputs.backend_changed == 'true'
         uses: aquasecurity/trivy-action@v0.36.0
         with:
           skip-setup-trivy: true
@@ -245,7 +303,7 @@ jobs:
           exit-code: '1'
 
       - name: Scan migration image
-        if: ${{ !cancelled() && steps.build-migration.outcome == 'success' }}
+        if: needs.changes.outputs.backend_changed == 'true'
         uses: aquasecurity/trivy-action@v0.36.0
         with:
           skip-setup-trivy: true
@@ -266,8 +324,21 @@ jobs:
 
       - name: Publish images to GHCR
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          FRONTEND_CHANGED: ${{ needs.changes.outputs.frontend_changed }}
+          BACKEND_CHANGED: ${{ needs.changes.outputs.backend_changed }}
         run: |
-          for component in frontend backend migration; do
+          COMPONENTS=()
+
+          if [[ "$FRONTEND_CHANGED" == "true" ]]; then
+            COMPONENTS+=(frontend)
+          fi
+
+          if [[ "$BACKEND_CHANGED" == "true" ]]; then
+            COMPONENTS+=(backend migration)
+          fi
+
+          for component in "${COMPONENTS[@]}"; do
             IMAGE="ghcr.io/${{ github.repository_owner }}/finance-${component}:${{ github.sha }}"
             docker tag "finance-${component}:ci" "$IMAGE"
             docker push "$IMAGE"
@@ -277,7 +348,7 @@ jobs:
     name: Update GitOps image tags
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    needs: docker-build
+    needs: [docker-build, changes]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
 
     steps:
@@ -287,15 +358,32 @@ jobs:
           token: ${{ secrets.GITOPS_TOKEN }}
           fetch-depth: 0
 
+      - name: Verify latest main revision
+        run: |
+          git fetch origin main
+
+          if [[ "$(git rev-parse origin/main)" != "$GITHUB_SHA" ]]; then
+            echo "A newer revision exists on main."
+            exit 1
+          fi
+
       - name: Update image tags
         env:
           IMAGE_TAG: ${{ github.sha }}
+          FRONTEND_CHANGED: ${{ needs.changes.outputs.frontend_changed }}
+          BACKEND_CHANGED: ${{ needs.changes.outputs.backend_changed }}
         run: |
-          yq -i '
-            .backend.image.tag = strenv(IMAGE_TAG) |
-            .frontend.image.tag = strenv(IMAGE_TAG) |
-            .migration.image.tag = strenv(IMAGE_TAG)
-          ' helm/finance/values-azure.yaml
+          if [[ "$FRONTEND_CHANGED" == "true" ]]; then
+            yq -i '.frontend.image.tag = strenv(IMAGE_TAG)' \
+              helm/finance/values-azure.yaml
+          fi
+
+          if [[ "$BACKEND_CHANGED" == "true" ]]; then
+            yq -i '
+              .backend.image.tag = strenv(IMAGE_TAG) |
+              .migration.image.tag = strenv(IMAGE_TAG)
+            ' helm/finance/values-azure.yaml
+          fi
 
       - name: Create GitOps commit
         env:
@@ -329,16 +417,7 @@ jobs:
               --base main \
               --head "$BRANCH" \
               --title "chore(gitops): update image tags" \
-              --body "Update frontend, backend and migration images to ${IMAGE_TAG}.")
+              --body "Update changed component images to ${IMAGE_TAG}.")
           fi
 
           gh pr merge "$PR_URL" --auto --squash
-
-      - name: Verify latest main revision
-        run: |
-          git fetch origin main
-
-          if [[ "$(git rev-parse origin/main)" != "$GITHUB_SHA" ]]; then
-            echo "A newer revision exists on main."
-            exit 1
-          fi
