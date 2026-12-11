@@ -39,7 +39,7 @@ helm upgrade --install traefik traefik/traefik \
   --version 43.0.0 \
   --namespace traefik \
   --create-namespace \
-  -f infrastructure/local/traefik-values.yaml
+  -f helm/traefik/values-local.yaml
 ```
 
 ## 4. Install Metrics Server
@@ -51,7 +51,7 @@ helm repo update
 helm upgrade --install metrics-server metrics-server/metrics-server \
   --version 3.14.0 \
   --namespace kube-system \
-  -f infrastructure/local/metrics-server-values.yaml
+  -f helm/metrics-server/values-local.yaml
 ```
 
 Verify metrics availability:
