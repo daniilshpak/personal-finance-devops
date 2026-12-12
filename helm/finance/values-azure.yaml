@@ -12,7 +12,7 @@ keyVault:
 backend:
   image:
     repository: ghcr.io/daniilshpak/finance-backend
-    tag: bd64f87afe8d6c1810576c7a8f11204a428c18e5
+    tag: ecfe0655f44ffb80895adcd31f920167cf2c7a72
     pullPolicy: IfNotPresent
 frontend:
   image:
@@ -22,7 +22,7 @@ frontend:
 migration:
   image:
     repository: ghcr.io/daniilshpak/finance-migration
-    tag: bd64f87afe8d6c1810576c7a8f11204a428c18e5
+    tag: ecfe0655f44ffb80895adcd31f920167cf2c7a72
     pullPolicy: IfNotPresent
   waitForDatabase:
     host: finance-production-postgresql.postgres.database.azure.com
@@ -36,6 +36,5 @@ ingress:
   basicAuth:
     enabled: true
     secretName: finance-basic-auth
-
 monitoring:
   enabled: true
