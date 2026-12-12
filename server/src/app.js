@@ -10,8 +10,15 @@ const billsRouter = require("./routes/recurringBills");
 const reportsRouter = require("./routes/reports");
 const categoriesRouter = require("./routes/categories");
 const errorHandler = require("./middleware/errorHandler");
+const { register, metricsMiddleware } = require("./middleware/metrics");
 
 const app = express();
+app.use(metricsMiddleware);
+
+app.get("/metrics", async (req, res) => {
+  res.set("Content-Type", register.contentType);
+  res.send(await register.metrics());
+});
 
 app.use(cors({ origin: process.env.CORS_ORIGIN ?? "http://localhost:5173" }));
 app.use(express.json());

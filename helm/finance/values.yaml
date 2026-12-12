@@ -108,3 +108,6 @@ workloadIdentity:
   enabled: false
   backendClientId: ""
   migrationClientId: ""
+
+monitoring:
+  enabled: false
