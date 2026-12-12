@@ -36,3 +36,6 @@ ingress:
   basicAuth:
     enabled: true
     secretName: finance-basic-auth
+
+monitoring:
+  enabled: true
