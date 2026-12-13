@@ -1,0 +1,63 @@
+serviceAccount:
+  create: true
+  name: postgres-exporter
+  annotations:
+    azure.workload.identity/client-id: "4d66d999-9dde-456b-8c02-dccec0ebe30d"
+
+podLabels:
+  azure.workload.identity/use: "true"
+
+config:
+  datasource:
+    host: finance-production-postgresql.postgres.database.azure.com
+    port: "5432"
+    database: finance_db
+    user: postgres_exporter
+    sslmode: require
+    passwordFile: /mnt/secrets-store/postgres-exporter-password
+
+extraVolumes:
+  - name: secrets-store
+    csi:
+      driver: secrets-store.csi.k8s.io
+      readOnly: true
+      volumeAttributes:
+        secretProviderClass: postgres-exporter-keyvault
+
+extraVolumeMounts:
+  - name: secrets-store
+    mountPath: /mnt/secrets-store
+    readOnly: true
+
+extraManifests:
+  - apiVersion: secrets-store.csi.x-k8s.io/v1
+    kind: SecretProviderClass
+    metadata:
+      name: postgres-exporter-keyvault
+      namespace: monitoring
+    spec:
+      provider: azure
+      parameters:
+        usePodIdentity: "false"
+        clientID: "4d66d999-9dde-456b-8c02-dccec0ebe30d"
+        keyvaultName: finance-production-kv-ds
+        tenantId: "71a5339b-cc3f-4635-ac72-08cda1620a6b"
+        objects: |
+          array:
+            - |
+              objectName: postgres-exporter-password
+              objectType: secret
+
+serviceMonitor:
+  enabled: true
+  interval: 30s
+  labels:
+    release: monitoring
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 200m
+    memory: 256Mi
