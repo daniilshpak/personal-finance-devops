@@ -82,3 +82,15 @@ module "migration_identity" {
   service_account_name = "finance-migration"
   secret_scope         = "${module.key_vault.key_vault_id}/secrets/migration-database-url"
 }
+
+module "postgres_exporter_identity" {
+  source = "../modules/workload-identity"
+
+  resource_group_name  = module.resource_group.name
+  location             = module.resource_group.location
+  identity_name        = "${var.project_name}-${var.environment}-postgres-exporter-identity"
+  oidc_issuer_url      = module.aks.oidc_issuer_url
+  namespace            = "monitoring"
+  service_account_name = "postgres-exporter"
+  secret_scope         = "${module.key_vault.key_vault_id}/secrets/postgres-exporter-password"
+}
