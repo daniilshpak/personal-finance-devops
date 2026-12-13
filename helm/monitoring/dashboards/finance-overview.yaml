@@ -23,106 +23,275 @@ data:
           "title": "Backend Availability",
           "type": "stat",
           "datasource": {"type": "prometheus", "uid": "prometheus"},
-          "gridPos": {"x": 0, "y": 0, "w": 12, "h": 4},
+          "gridPos": {"x": 0, "y": 0, "w": 6, "h": 5},
           "targets": [
             {
-              "expr": "min(up{namespace=\"finance\", service=\"backend\"})",
+              "expr": "min(up{namespace=\"finance\",service=\"backend\"})",
+              "instant": true,
+              "range": false,
               "refId": "A"
             }
-          ]
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "noValue": "UNKNOWN",
+              "mappings": [
+                {
+                  "type": "value",
+                  "options": {
+                    "0": {"text": "DOWN", "color": "red"},
+                    "1": {"text": "UP", "color": "green"}
+                  }
+                }
+              ],
+              "color": {"mode": "thresholds"},
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {"color": "red", "value": null},
+                  {"color": "green", "value": 1}
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "textMode": "value",
+            "justifyMode": "center",
+            "text": {"valueSize": 50}
+          }
         },
         {
           "id": 2,
           "title": "PostgreSQL Availability",
           "type": "stat",
           "datasource": {"type": "prometheus", "uid": "prometheus"},
-          "gridPos": {"x": 12, "y": 0, "w": 12, "h": 4},
+          "gridPos": {"x": 6, "y": 0, "w": 6, "h": 5},
           "targets": [
-            {"expr": "pg_up", "refId": "A"}
-          ]
+            {
+              "expr": "min(pg_up)",
+              "instant": true,
+              "range": false,
+              "refId": "A"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "noValue": "UNKNOWN",
+              "mappings": [
+                {
+                  "type": "value",
+                  "options": {
+                    "0": {"text": "DOWN", "color": "red"},
+                    "1": {"text": "UP", "color": "green"}
+                  }
+                }
+              ],
+              "color": {"mode": "thresholds"},
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {"color": "red", "value": null},
+                  {"color": "green", "value": 1}
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "textMode": "value",
+            "justifyMode": "center",
+            "text": {"valueSize": 50}
+          }
+        },
+        {
+          "id": 6,
+          "title": "Database Connections",
+          "type": "stat",
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
+          "gridPos": {"x": 12, "y": 0, "w": 6, "h": 5},
+          "targets": [
+            {
+              "expr": "pg_stat_database_numbackends{datname=\"finance_db\"}",
+              "instant": true,
+              "range": false,
+              "refId": "A"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "decimals": 0,
+              "color": {"mode": "fixed", "fixedColor": "blue"}
+            },
+            "overrides": []
+          },
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "textMode": "value",
+            "justifyMode": "center"
+          }
+        },
+        {
+          "id": 7,
+          "title": "Backend CPU Usage",
+          "type": "stat",
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
+          "gridPos": {"x": 18, "y": 0, "w": 6, "h": 5},
+          "targets": [
+            {
+              "expr": "1000 * sum(rate(container_cpu_usage_seconds_total{namespace=\"finance\",container=\"backend\"}[5m]))",
+              "instant": true,
+              "range": false,
+              "refId": "A"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "suffix: mCPU",
+              "decimals": 1,
+              "color": {"mode": "fixed", "fixedColor": "blue"}
+            },
+            "overrides": []
+          },
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "textMode": "value",
+            "justifyMode": "center"
+          }
         },
         {
           "id": 3,
           "title": "HTTP Requests per Second",
           "type": "timeseries",
           "datasource": {"type": "prometheus", "uid": "prometheus"},
-          "gridPos": {"x": 0, "y": 4, "w": 12, "h": 8},
+          "gridPos": {"x": 0, "y": 5, "w": 12, "h": 9},
           "targets": [
             {
               "expr": "sum(rate(http_requests_total{namespace=\"finance\"}[5m]))",
+              "legendFormat": "Requests/s",
               "refId": "A"
             }
           ],
-          "fieldConfig": {"defaults": {"unit": "reqps"}, "overrides": []}
+          "fieldConfig": {
+            "defaults": {
+              "unit": "reqps",
+              "min": 0,
+              "color": {"mode": "fixed", "fixedColor": "blue"},
+              "custom": {
+                "lineWidth": 2,
+                "fillOpacity": 15,
+                "showPoints": "never"
+              }
+            },
+            "overrides": []
+          }
         },
         {
           "id": 4,
           "title": "HTTP 5xx Error Rate",
           "type": "timeseries",
           "datasource": {"type": "prometheus", "uid": "prometheus"},
-          "gridPos": {"x": 12, "y": 4, "w": 12, "h": 8},
+          "gridPos": {"x": 12, "y": 5, "w": 12, "h": 9},
           "targets": [
             {
-              "expr": "100 * (sum(rate(http_requests_total{namespace=\"finance\",status_code=~\"5..\"}[5m])) or 0) / sum(rate(http_requests_total{namespace=\"finance\"}[5m]))",
+              "expr": "(100 * (sum(rate(http_requests_total{namespace=\"finance\",status_code=~\"5..\"}[5m])) or vector(0)) / sum(rate(http_requests_total{namespace=\"finance\"}[5m]))) and (sum(rate(http_requests_total{namespace=\"finance\"}[5m])) > 0)",
+              "legendFormat": "5xx errors",
               "refId": "A"
             }
           ],
-          "fieldConfig": {"defaults": {"unit": "percent"}, "overrides": []}
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percent",
+              "min": 0,
+              "max": 100,
+              "color": {"mode": "fixed", "fixedColor": "red"},
+              "custom": {
+                "lineWidth": 2,
+                "fillOpacity": 15,
+                "showPoints": "never",
+                "thresholdsStyle": {"mode": "line"}
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {"color": "green", "value": null},
+                  {"color": "orange", "value": 1},
+                  {"color": "red", "value": 5}
+                ]
+              }
+            },
+            "overrides": []
+          }
         },
         {
           "id": 5,
           "title": "P95 Response Time",
           "type": "timeseries",
           "datasource": {"type": "prometheus", "uid": "prometheus"},
-          "gridPos": {"x": 0, "y": 12, "w": 12, "h": 8},
+          "gridPos": {"x": 0, "y": 14, "w": 12, "h": 9},
           "targets": [
             {
-              "expr": "histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{namespace=\"finance\"}[5m])))",
+              "expr": "1000 * histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{namespace=\"finance\"}[5m])))",
+              "legendFormat": "P95 latency",
               "refId": "A"
             }
           ],
-          "fieldConfig": {"defaults": {"unit": "s"}, "overrides": []}
-        },
-        {
-          "id": 6,
-          "title": "Database Connections",
-          "type": "timeseries",
-          "datasource": {"type": "prometheus", "uid": "prometheus"},
-          "gridPos": {"x": 12, "y": 12, "w": 12, "h": 8},
-          "targets": [
-            {
-              "expr": "pg_stat_database_numbackends{datname=\"finance_db\"}",
-              "refId": "A"
-            }
-          ]
-        },
-        {
-          "id": 7,
-          "title": "Backend CPU Usage",
-          "type": "timeseries",
-          "datasource": {"type": "prometheus", "uid": "prometheus"},
-          "gridPos": {"x": 0, "y": 20, "w": 12, "h": 8},
-          "targets": [
-            {
-              "expr": "sum(rate(container_cpu_usage_seconds_total{namespace=\"finance\",container=\"backend\"}[5m]))",
-              "refId": "A"
-            }
-          ],
-          "fieldConfig": {"defaults": {"unit": "cores"}, "overrides": []}
+          "fieldConfig": {
+            "defaults": {
+              "unit": "ms",
+              "min": 0,
+              "color": {"mode": "fixed", "fixedColor": "purple"},
+              "custom": {
+                "lineWidth": 2,
+                "fillOpacity": 15,
+                "showPoints": "never",
+                "thresholdsStyle": {"mode": "line"}
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {"color": "green", "value": null},
+                  {"color": "orange", "value": 300},
+                  {"color": "red", "value": 500}
+                ]
+              }
+            },
+            "overrides": []
+          }
         },
         {
           "id": 8,
           "title": "Backend Memory Usage",
           "type": "timeseries",
           "datasource": {"type": "prometheus", "uid": "prometheus"},
-          "gridPos": {"x": 12, "y": 20, "w": 12, "h": 8},
+          "gridPos": {"x": 12, "y": 14, "w": 12, "h": 9},
           "targets": [
             {
-              "expr": "sum(container_memory_working_set_bytes{namespace=\"finance\",container=\"backend\"})",
+              "expr": "sum(container_memory_working_set_bytes{namespace=\"finance\",container=\"backend\"}) / 1048576",
+              "legendFormat": "Backend RAM",
               "refId": "A"
             }
           ],
-          "fieldConfig": {"defaults": {"unit": "bytes"}, "overrides": []}
+          "fieldConfig": {
+            "defaults": {
+              "unit": "suffix: MiB",
+              "min": 0,
+              "decimals": 1,
+              "color": {"mode": "fixed", "fixedColor": "green"},
+              "custom": {
+                "lineWidth": 2,
+                "fillOpacity": 15,
+                "showPoints": "never"
+              }
+            },
+            "overrides": []
+          }
         }
       ]
     }
