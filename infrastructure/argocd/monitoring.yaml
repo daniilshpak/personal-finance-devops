@@ -18,7 +18,10 @@ spec:
     - repoURL: https://github.com/daniilshpak/personal-finance-devops.git
       targetRevision: main
       ref: values
-      path: helm/monitoring/dashboards
+      path: helm/monitoring
+      directory:
+        recurse: true
+        exclude: 'values-monitoring.yaml'
 
   syncPolicy:
     automated:
