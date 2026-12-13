@@ -1,0 +1,65 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: finance-alerts
+  namespace: monitoring
+  labels:
+    release: monitoring
+spec:
+  groups:
+    - name: finance.rules
+      rules:
+        - alert: BackendDown
+          expr: |
+            (max(up{namespace="finance",service="backend"}) == 0)
+            or absent(up{namespace="finance",service="backend"})
+          for: 1m
+          labels:
+            severity: critical
+            application: finance
+          annotations:
+            summary: "Finance backend is unavailable"
+            description: "No backend metrics target has been reachable for at least 1 minute."
+
+        - alert: PostgreSQLDown
+          expr: |
+            (max(pg_up) == 0) or absent(pg_up)
+          for: 1m
+          labels:
+            severity: critical
+            application: finance
+          annotations:
+            summary: "PostgreSQL is unavailable or unobservable"
+            description: "No successful PostgreSQL exporter database connection has been reported for at least 1 minute."
+
+        - alert: HighHTTPErrorRate
+          expr: |
+            (
+              100 *
+              (sum(rate(http_requests_total{namespace="finance",status_code=~"5.."}[5m])) or vector(0))
+              /
+              sum(rate(http_requests_total{namespace="finance"}[5m]))
+            ) > 5
+          for: 5m
+          labels:
+            severity: warning
+            application: finance
+          annotations:
+            summary: "High HTTP error rate"
+            description: "HTTP 5xx error rate has exceeded 5% for 5 minutes."
+
+        - alert: HighResponseTime
+          expr: |
+            histogram_quantile(
+              0.95,
+              sum by (le) (
+                rate(http_request_duration_seconds_bucket{namespace="finance"}[5m])
+              )
+            ) > 0.5
+          for: 5m
+          labels:
+            severity: warning
+            application: finance
+          annotations:
+            summary: "High backend response time"
+            description: "P95 response time has exceeded 500 ms for 5 minutes."
