@@ -18,6 +18,7 @@ spec:
     - repoURL: https://github.com/daniilshpak/personal-finance-devops.git
       targetRevision: main
       ref: values
+      path: helm/monitoring/dashboards
 
   syncPolicy:
     automated:

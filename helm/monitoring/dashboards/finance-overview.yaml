@@ -1,0 +1,128 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: finance-overview-dashboard
+  namespace: monitoring
+  labels:
+    grafana_dashboard: "1"
+data:
+  finance-overview.json: |
+    {
+      "uid": "finance-overview",
+      "title": "Personal Finance - Production Overview",
+      "tags": ["finance", "production"],
+      "schemaVersion": 39,
+      "refresh": "30s",
+      "time": {
+        "from": "now-1h",
+        "to": "now"
+      },
+      "panels": [
+        {
+          "id": 1,
+          "title": "Backend Availability",
+          "type": "stat",
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
+          "gridPos": {"x": 0, "y": 0, "w": 12, "h": 4},
+          "targets": [
+            {
+              "expr": "min(up{namespace=\"finance\", service=\"backend\"})",
+              "refId": "A"
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "title": "PostgreSQL Availability",
+          "type": "stat",
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
+          "gridPos": {"x": 12, "y": 0, "w": 12, "h": 4},
+          "targets": [
+            {"expr": "pg_up", "refId": "A"}
+          ]
+        },
+        {
+          "id": 3,
+          "title": "HTTP Requests per Second",
+          "type": "timeseries",
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
+          "gridPos": {"x": 0, "y": 4, "w": 12, "h": 8},
+          "targets": [
+            {
+              "expr": "sum(rate(http_requests_total{namespace=\"finance\"}[5m]))",
+              "refId": "A"
+            }
+          ],
+          "fieldConfig": {"defaults": {"unit": "reqps"}, "overrides": []}
+        },
+        {
+          "id": 4,
+          "title": "HTTP 5xx Error Rate",
+          "type": "timeseries",
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
+          "gridPos": {"x": 12, "y": 4, "w": 12, "h": 8},
+          "targets": [
+            {
+              "expr": "100 * (sum(rate(http_requests_total{namespace=\"finance\",status_code=~\"5..\"}[5m])) or 0) / sum(rate(http_requests_total{namespace=\"finance\"}[5m]))",
+              "refId": "A"
+            }
+          ],
+          "fieldConfig": {"defaults": {"unit": "percent"}, "overrides": []}
+        },
+        {
+          "id": 5,
+          "title": "P95 Response Time",
+          "type": "timeseries",
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
+          "gridPos": {"x": 0, "y": 12, "w": 12, "h": 8},
+          "targets": [
+            {
+              "expr": "histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{namespace=\"finance\"}[5m])))",
+              "refId": "A"
+            }
+          ],
+          "fieldConfig": {"defaults": {"unit": "s"}, "overrides": []}
+        },
+        {
+          "id": 6,
+          "title": "Database Connections",
+          "type": "timeseries",
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
+          "gridPos": {"x": 12, "y": 12, "w": 12, "h": 8},
+          "targets": [
+            {
+              "expr": "pg_stat_database_numbackends{datname=\"finance_db\"}",
+              "refId": "A"
+            }
+          ]
+        },
+        {
+          "id": 7,
+          "title": "Backend CPU Usage",
+          "type": "timeseries",
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
+          "gridPos": {"x": 0, "y": 20, "w": 12, "h": 8},
+          "targets": [
+            {
+              "expr": "sum(rate(container_cpu_usage_seconds_total{namespace=\"finance\",container=\"backend\"}[5m]))",
+              "refId": "A"
+            }
+          ],
+          "fieldConfig": {"defaults": {"unit": "cores"}, "overrides": []}
+        },
+        {
+          "id": 8,
+          "title": "Backend Memory Usage",
+          "type": "timeseries",
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
+          "gridPos": {"x": 12, "y": 20, "w": 12, "h": 8},
+          "targets": [
+            {
+              "expr": "sum(container_memory_working_set_bytes{namespace=\"finance\",container=\"backend\"})",
+              "refId": "A"
+            }
+          ],
+          "fieldConfig": {"defaults": {"unit": "bytes"}, "overrides": []}
+        }
+      ]
+    }
