@@ -10,29 +10,29 @@
 The project focuses on **infrastructure automation, containerization, Kubernetes orchestration, secure CI/CD, GitOps, observability, and operational reliability.**
 
 <p>
-  <img src="https://img.shields.io/badge/Azure-0078D4?style=for-the-badge&logo=microsoftazure&logoColor=white" alt="Azure">
-  <img src="https://img.shields.io/badge/Terraform-844FBA?style=for-the-badge&logo=terraform&logoColor=white" alt="Terraform">
-  <img src="https://img.shields.io/badge/Kubernetes-326CE5?style=for-the-badge&logo=kubernetes&logoColor=white" alt="Kubernetes">
-  <img src="https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="Docker">
-  <img src="https://img.shields.io/badge/GitHub_Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white" alt="GitHub Actions">
-  <img src="https://img.shields.io/badge/Argo_CD-EF7B4D?style=for-the-badge&logo=argo&logoColor=white" alt="Argo CD">
-  <img src="https://img.shields.io/badge/Helm-0F1689?style=for-the-badge&logo=helm&logoColor=white" alt="Helm">
-  <img src="https://img.shields.io/badge/Prometheus-E6522C?style=for-the-badge&logo=prometheus&logoColor=white" alt="Prometheus">
-  <img src="https://img.shields.io/badge/Grafana-F46800?style=for-the-badge&logo=grafana&logoColor=white" alt="Grafana">
+  <img src="https://img.shields.io/badge/Azure-0078D4?style=for-the-badge&logo=microsoftazure&logoColor=white" height="25" alt="Azure">
+  <img src="https://img.shields.io/badge/Terraform-844FBA?style=for-the-badge&logo=terraform&logoColor=white" height="25" alt="Terraform">
+  <img src="https://img.shields.io/badge/Kubernetes-326CE5?style=for-the-badge&logo=kubernetes&logoColor=white" height="25" alt="Kubernetes">
+  <img src="https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white" height="25" alt="Docker">
+  <img src="https://img.shields.io/badge/GitHub_Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white" height="25" alt="GitHub Actions">
+  <img src="https://img.shields.io/badge/Argo_CD-EF7B4D?style=for-the-badge&logo=argo&logoColor=white" height="25" alt="Argo CD">
+  <img src="https://img.shields.io/badge/Helm-0F1689?style=for-the-badge&logo=helm&logoColor=white" height="25" alt="Helm">
+  <img src="https://img.shields.io/badge/Prometheus-E6522C?style=for-the-badge&logo=prometheus&logoColor=white" height="25" alt="Prometheus">
+  <img src="https://img.shields.io/badge/Grafana-F46800?style=for-the-badge&logo=grafana&logoColor=white" height="25" alt="Grafana">
 </p>
 
 ## 📊 Key Results
 
 | Metric | Result |
 | --- | --- |
-| GitOps loop prevention | **72% shorter workflow** — 4m 20s → 1m 14s for image-tag-only updates |
-| Selective frontend builds | **70% shorter build job** — 120s → 36s |
-| Load testing | **204,236 HTTP requests** across local and Azure environments |
-| HTTP request failure rate | **0%** during recorded load tests |
-| Azure response time (p95) | **91.91 ms** under tested load |
-| Local response time (p95) | **12.14 ms** under tested load |
-| Horizontal autoscaling | **1–5 backend replicas**, including automatic scale-down |
-| Container security | **All three application images passed** HIGH and CRITICAL vulnerability checks during validation |
+| GitOps loop prevention | 72% shorter workflow — 4m 20s → 1m 14s for image-tag-only updates |
+| Selective frontend builds | 70% shorter build job — 120s → 36s |
+| Load testing | 204,236 HTTP requests across local and Azure environments |
+| HTTP request failure rate | 0% during recorded load tests |
+| Azure response time (p95) | 91.91 ms under tested load |
+| Local response time (p95) | 12.14 ms under tested load |
+| Horizontal autoscaling | 1–5 backend replicas, including automatic scale-down |
+| Container security | All three application images passed HIGH and CRITICAL vulnerability checks during validation |
 
 > CI/CD improvements were measured during separate optimization stages. Performance results reflect specific test scenarios rather than maximum system capacity.
 
@@ -48,66 +48,111 @@ My contribution focuses on the **end-to-end DevOps implementation** of an existi
 
 ## 🏗️ Architecture
 
+### Application Infrastructure
+
+The application runs on Azure Kubernetes Service with HTTPS ingress, private database connectivity, centralized secret management, and integrated monitoring.
+
 ```mermaid
 flowchart TD
-    Developer["Developer"] --> GitHub["GitHub Repository"]
-    GitHub --> CI["GitHub Actions"]
-    CI --> Registry["GitHub Container Registry"]
-    CI --> GitOps["Automated GitOps Pull Request"]
-    GitOps -->|Merge| GitHub
-    ArgoCD["Argo CD"] -->|Reads desired state| GitHub
+    User(["User"]) -->|HTTPS| LB
 
     subgraph Azure["Microsoft Azure"]
         LB["Azure Load Balancer"]
 
         subgraph AKS["Azure Kubernetes Service"]
-            Traefik["Traefik Ingress"]
-            Frontend["React Frontend / Nginx"]
-            Backend["Node.js Backend"]
-            Migration["Migration Job"]
+            Ingress["Traefik Ingress"]
+            Frontend["React / Nginx"]
+            Backend["Node.js API"]
             HPA["Horizontal Pod Autoscaler"]
-            Monitoring["Prometheus, Grafana and Alertmanager"]
+            Monitoring["Prometheus / Grafana / Alertmanager"]
 
-            Traefik -->|"/"| Frontend
-            Traefik -->|"/api"| Backend
+            Ingress -->|"/"| Frontend
+            Ingress -->|"/api"| Backend
             HPA -.->|Scales| Backend
+            Monitoring -.->|Scrapes metrics| Backend
         end
 
-        DB["Private PostgreSQL"]
+        DB[("Private PostgreSQL")]
         KV["Azure Key Vault"]
 
-        LB --> Traefik
+        LB --> Ingress
         Backend -->|TLS| DB
-        Migration -->|Schema migrations| DB
-        KV -->|Secrets via Workload Identity and CSI| Backend
-        KV -->|Secrets via Workload Identity and CSI| Migration
-        KV -->|Secrets via CSI| Monitoring
+        KV -.->|Secrets via CSI| Backend
     end
 
-    User["User"] -->|HTTPS| LB
-    ArgoCD -->|Synchronizes resources| AKS
-    AKS -->|Pulls container images| Registry
-    Terraform["Terraform"] -.->|Provisions infrastructure| Azure
-    Monitoring --> Telegram["Telegram Alerts"]
+    Monitoring -->|Notifications| Telegram["Telegram"]
+
+    classDef external fill:#374151,stroke:#9ca3af,color:#ffffff
+    classDef network fill:#075985,stroke:#38bdf8,color:#ffffff
+    classDef application fill:#1e40af,stroke:#60a5fa,color:#ffffff
+    classDef database fill:#065f46,stroke:#34d399,color:#ffffff
+    classDef security fill:#92400e,stroke:#fbbf24,color:#ffffff
+    classDef monitoring fill:#9a3412,stroke:#fb923c,color:#ffffff
+
+    class User,Telegram external
+    class LB,Ingress network
+    class Frontend,Backend,HPA application
+    class DB database
+    class KV security
+    class Monitoring monitoring
+
+    style Azure fill:#64748b,fill-opacity:0.08,stroke:#38bdf8
+    style AKS fill:#64748b,fill-opacity:0.08,stroke:#60a5fa
 ```
 
-Detailed infrastructure, delivery, and monitoring diagrams are available in the [Architecture Documentation](docs/architecture.md).
+### CI/CD and GitOps
+
+GitHub Actions validates changes and publishes container images. Argo CD continuously reconciles the Kubernetes environment with the desired state stored in Git.
+
+```mermaid
+flowchart TD
+    Developer(["Developer"]) -->|Push / Pull Request| Git["GitHub Repository"]
+    Git --> CI["GitHub Actions"]
+    CI --> Tests["Tests / Helm Validation"]
+    Tests --> Build["Build / Security Scan"]
+
+    Build -->|Publish images| Registry["GitHub Container Registry"]
+    Build -->|Update image tags| PR["Automated GitOps PR"]
+    PR -->|Merge| Git
+
+    Argo["Argo CD"] -->|Reads desired state| Git
+    Argo -->|Synchronizes| AKS["Azure Kubernetes Service"]
+    AKS -->|Pulls images| Registry
+
+    classDef external fill:#374151,stroke:#9ca3af,color:#ffffff
+    classDef source fill:#334155,stroke:#94a3b8,color:#ffffff
+    classDef pipeline fill:#1e40af,stroke:#60a5fa,color:#ffffff
+    classDef validation fill:#065f46,stroke:#34d399,color:#ffffff
+    classDef gitops fill:#9a3412,stroke:#fb923c,color:#ffffff
+    classDef cloud fill:#075985,stroke:#38bdf8,color:#ffffff
+
+    class Developer external
+    class Git,Registry source
+    class CI,Build pipeline
+    class Tests validation
+    class PR,Argo gitops
+    class AKS cloud
+```
+
+Both diagrams provide a high-level overview of the system.
+
+📖 [Architecture Documentation](docs/architecture.md) — detailed infrastructure, networking, workload identities, database migrations, monitoring, and delivery flows.
 
 ## 🛠️ Technology Stack
 
 | Area | Technologies |
 | --- | --- |
-| **Cloud Infrastructure** | Microsoft Azure, AKS, Virtual Network, Private DNS, Key Vault |
-| **Infrastructure as Code** | Terraform, reusable modules, remote state |
-| **Containerization** | Docker, Docker Compose, multi-stage builds |
-| **Orchestration** | Kubernetes, Helm, Kind |
-| **CI/CD** | GitHub Actions, GitHub Container Registry |
-| **GitOps** | Argo CD |
-| **Networking and TLS** | Traefik, Azure Load Balancer, cert-manager, Let's Encrypt |
-| **Database** | PostgreSQL, Azure Database for PostgreSQL Flexible Server, Prisma |
-| **Security** | Trivy, npm audit, Dependabot, Azure Workload Identity |
-| **Observability** | Prometheus, Grafana, Alertmanager, Node Exporter, kube-state-metrics, PostgreSQL Exporter |
-| **Testing** | Vitest, Playwright, k6 |
+| Cloud Infrastructure | Microsoft Azure, AKS, Virtual Network, Private DNS, Key Vault |
+| Infrastructure as Code | Terraform, reusable modules, remote state |
+| Containerization | Docker, Docker Compose, multi-stage builds |
+| Orchestration | Kubernetes, Helm, Kind |
+| CI/CD | GitHub Actions, GitHub Container Registry |
+| GitOps | Argo CD |
+| Networking and TLS | Traefik, Azure Load Balancer, cert-manager, Let's Encrypt |
+| Database | PostgreSQL, Azure Database for PostgreSQL Flexible Server, Prisma |
+| Security | Trivy, npm audit, Dependabot, Azure Workload Identity |
+| Observability | Prometheus, Grafana, Alertmanager, Node Exporter, kube-state-metrics, PostgreSQL Exporter |
+| Testing | Vitest, Playwright, k6 |
 
 ## ⚙️ CI/CD and GitOps
 
@@ -153,9 +198,9 @@ The project supports three deployment environments:
 
 | Environment | Purpose |
 | --- | --- |
-| **Docker Compose** | Local development and container integration |
-| **Kind** | Local Kubernetes validation |
-| **Azure Kubernetes Service** | Cloud infrastructure and GitOps deployment |
+| Docker Compose | Local development and container integration |
+| Kind | Local Kubernetes validation |
+| Azure Kubernetes Service | Cloud infrastructure and GitOps deployment |
 
 ### Docker Compose
 
@@ -201,13 +246,13 @@ docker compose up --build -d
 
 | Document | Description |
 | --- | --- |
-| [**Architecture**](docs/architecture.md) | Infrastructure, CI/CD, and monitoring diagrams |
-| [**GitOps and CI/CD**](docs/gitops.md) | Delivery automation, security gates, and pipeline optimization |
-| [**Azure Deployment**](docs/azure-deployment.md) | Terraform provisioning and cloud deployment |
-| [**Local Kubernetes Deployment**](docs/local-kubernetes.md) | Local Kubernetes environment setup |
-| [**Load Testing and Autoscaling**](docs/load-testing.md) | Performance measurements and scaling validation |
-| [**Troubleshooting**](docs/troubleshooting.md) | Technical issues, investigations, and verified resolutions |
-| [**Alertmanager Configuration Example**](docs/examples/alertmanager-config.yaml) | Telegram notification configuration template |
+| [Architecture](docs/architecture.md) | Infrastructure, CI/CD, and monitoring diagrams |
+| [GitOps and CI/CD](docs/gitops.md) | Delivery automation, security gates, and pipeline optimization |
+| [Azure Deployment](docs/azure-deployment.md) | Terraform provisioning and cloud deployment |
+| [Local Kubernetes Deployment](docs/local-kubernetes.md) | Local Kubernetes environment setup |
+| [Load Testing and Autoscaling](docs/load-testing.md) | Performance measurements and scaling validation |
+| [Troubleshooting](docs/troubleshooting.md) | Technical issues, investigations, and verified resolutions |
+| [Alertmanager Configuration Example](docs/examples/alertmanager-config.yaml) | Telegram notification configuration template |
 
 The Alertmanager configuration example requires a valid Telegram chat ID before use.
 
