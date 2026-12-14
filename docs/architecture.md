@@ -1,0 +1,169 @@
+# Architecture
+
+The Personal Finance application runs on Azure Kubernetes Service (AKS), with infrastructure provisioned through Terraform, application delivery managed through GitOps, and centralized monitoring and alerting.
+
+## 1. Infrastructure Architecture
+
+```mermaid
+flowchart TB
+    User["User"]
+
+    subgraph Azure["Microsoft Azure"]
+        LB["Azure Load Balancer"]
+        KV["Azure Key Vault"]
+        DNS["Private DNS Zone"]
+
+        subgraph VNet["Virtual Network — 10.0.0.0/16"]
+            subgraph AKSSubnet["AKS Subnet — 10.0.1.0/24"]
+                subgraph AKS["Azure Kubernetes Service"]
+                    Traefik["Traefik Ingress Controller"]
+                    FrontendService["Frontend Service"]
+                    BackendService["Backend Service"]
+                    Frontend["React Frontend / Nginx"]
+                    Backend["Node.js Backend"]
+                    HPA["Horizontal Pod Autoscaler"]
+                    Migration["Database Migration Job"]
+                    CSI["Secrets Store CSI Driver"]
+                    Secrets["Kubernetes Secrets"]
+                    CertManager["cert-manager"]
+
+                    Traefik -->|"/"| FrontendService
+                    Traefik -->|"/api"| BackendService
+                    FrontendService --> Frontend
+                    BackendService --> Backend
+                    HPA -.->|Scales| Backend
+                    CSI -->|Synchronizes| Secrets
+                    Secrets --> Backend
+                    Secrets --> Migration
+                    CertManager -.->|Manages TLS certificates| Traefik
+                end
+            end
+
+            subgraph DBSubnet["Database Subnet — 10.0.2.0/24"]
+                PostgreSQL["Azure PostgreSQL Flexible Server"]
+            end
+        end
+
+        LB --> Traefik
+        Backend -->|TLS / TCP 5432| PostgreSQL
+        Migration -->|Schema migrations| PostgreSQL
+        DNS -.-|VNet Link| VNet
+        CSI -->|Authenticated secret retrieval| KV
+    end
+
+    User -->|HTTPS| LB
+    Terraform["Terraform"] -.->|Provisions infrastructure| Azure
+```
+
+### Infrastructure Design
+
+| Component | Responsibility |
+| --- | --- |
+| Terraform | Reproducible Azure infrastructure provisioning |
+| AKS | Container orchestration and workload management |
+| Azure Load Balancer | External traffic delivery to the ingress controller |
+| Traefik | HTTPS traffic routing to application services |
+| cert-manager | TLS certificate management |
+| PostgreSQL Flexible Server | Managed database with private network access |
+| Private DNS Zone | Private database hostname resolution |
+| Azure Key Vault | Centralized secret storage |
+| Workload Identity | Authentication to Azure resources without stored client credentials |
+| Horizontal Pod Autoscaler | Automatic backend scaling based on CPU utilization |
+
+The database is accessible through the private network without a public endpoint. Application workloads retrieve secrets through Azure Workload Identity and the Secrets Store CSI Driver.
+
+AKS uses Azure CNI Overlay, with a separate address range for Kubernetes Pods.
+
+## 2. CI/CD and GitOps Architecture
+
+```mermaid
+flowchart TD
+    Developer["Developer"] --> PR["Pull Request"]
+    PR --> CI["GitHub Actions"]
+
+    CI --> Checks["Application Tests, Security Checks and Helm Validation"]
+    Checks --> Merge["Merge to Main"]
+    Merge --> Detect["Detect Component Changes"]
+
+    Detect -->|Affected components| Build["Build Required Docker Images"]
+    Detect -->|No affected components| Skip["Skip Image Builds"]
+
+    Build --> Trivy["Trivy Vulnerability Scan"]
+    Trivy -->|Passed| GHCR["GitHub Container Registry"]
+    GHCR --> Update["Update Helm Image Tags"]
+    Update --> GitOpsPR["Automated GitOps Pull Request"]
+    GitOpsPR -->|Required checks pass| Git["Main Branch"]
+
+    Merge --> Git
+    Git --> ArgoCD["Argo CD"]
+    ArgoCD --> Helm["Render Helm Charts"]
+    Helm --> AKS["Synchronize Kubernetes Resources"]
+    AKS -->|Pull container images| GHCR
+```
+
+### Delivery Design
+
+- Pull requests are validated before merging.
+- Container images are built selectively based on component changes.
+- Security gates block vulnerable dependencies and container images.
+- Image tags are updated through automated GitOps pull requests.
+- Argo CD reconciles the cluster with the desired state stored in Git.
+- Database migrations execute before application workloads are updated.
+
+Documentation-only and image-tag-only changes skip image builds when no undelivered application changes exist.
+
+See [GitOps and CI/CD](gitops.md) for implementation details and pipeline optimization results.
+
+## 3. Monitoring and Alerting Architecture
+
+```mermaid
+flowchart LR
+    Backend["Backend Metrics"]
+    Nodes["Node Exporter"]
+    KSM["kube-state-metrics"]
+    PGExporter["PostgreSQL Exporter"]
+    PostgreSQL["Azure PostgreSQL"]
+    Prometheus["Prometheus"]
+    Grafana["Grafana Dashboards"]
+    Alertmanager["Alertmanager"]
+    Telegram["Telegram"]
+    KV["Azure Key Vault"]
+    Storage["Persistent Storage — 10 GiB"]
+
+    PGExporter -->|Queries database| PostgreSQL
+
+    Prometheus -->|Scrapes metrics| Backend
+    Prometheus -->|Scrapes metrics| Nodes
+    Prometheus -->|Scrapes metrics| KSM
+    Prometheus -->|Scrapes metrics| PGExporter
+
+    Grafana -->|Queries metrics| Prometheus
+    Prometheus -->|Firing alerts| Alertmanager
+    Alertmanager -->|Notifications| Telegram
+
+    KV -->|Telegram bot token via CSI| Alertmanager
+    KV -->|Database password via CSI| PGExporter
+    Prometheus -->|Stores time-series data| Storage
+```
+
+### Observability Design
+
+| Component | Responsibility |
+| --- | --- |
+| Prometheus | Metrics collection, storage, and alert evaluation |
+| Grafana | Application and infrastructure visualization |
+| Node Exporter | Node-level resource metrics |
+| kube-state-metrics | Kubernetes resource state metrics |
+| PostgreSQL Exporter | Database performance and availability metrics |
+| Alertmanager | Alert grouping, routing, and notifications |
+| Telegram | Delivery of operational alerts |
+
+Prometheus retains metrics for seven days using persistent storage. Monitoring covers application performance, Kubernetes workloads, node resources, and database health.
+
+## Related Documentation
+
+- [Azure Deployment](azure-deployment.md)
+- [Local Kubernetes Deployment](local-kubernetes.md)
+- [GitOps and CI/CD](gitops.md)
+- [Load Testing and Autoscaling](load-testing.md)
+- [Troubleshooting](troubleshooting.md)
