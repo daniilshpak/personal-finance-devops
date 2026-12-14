@@ -45,7 +45,31 @@ alertmanager:
   service:
     type: ClusterIP
 
+  serviceAccount:
+    annotations:
+      azure.workload.identity/client-id: "65527d89-6647-4acf-b028-594ed148988e"
+
   alertmanagerSpec:
+    useExistingSecret: true
+    configSecret: alertmanager-telegram-config
+
+    podMetadata:
+      labels:
+        azure.workload.identity/use: "true"
+
+    volumes:
+      - name: secrets-store
+        csi:
+          driver: secrets-store.csi.k8s.io
+          readOnly: true
+          volumeAttributes:
+            secretProviderClass: alertmanager-keyvault
+
+    volumeMounts:
+      - name: secrets-store
+        mountPath: /mnt/secrets-store
+        readOnly: true
+
     resources:
       requests:
         cpu: 50m
