@@ -5,26 +5,23 @@
   <a href="https://github.com/daniilshpak/personal-finance-devops/actions/workflows/security-scan.yml"><img src="https://github.com/daniilshpak/personal-finance-devops/actions/workflows/security-scan.yml/badge.svg?branch=main" height="20" alt="Security Scan Status"></a>
 </p>
 
-End-to-end DevOps implementation for a full-stack personal finance application deployed on Microsoft Azure.
+<h3>End-to-end DevOps implementation for a full-stack personal finance application deployed on Microsoft Azure.</h3>
 
 The project focuses on infrastructure automation, containerization, Kubernetes orchestration, secure CI/CD, GitOps, observability, and operational reliability.
 
 <p>
-  <img src="https://img.shields.io/badge/Azure-0078D4?logo=microsoftazure&logoColor=white" height="30" alt="Azure">&nbsp;&nbsp;
-  <img src="https://img.shields.io/badge/Terraform-844FBA?logo=terraform&logoColor=white" height="30" alt="Terraform">&nbsp;&nbsp;
-  <img src="https://img.shields.io/badge/Kubernetes-326CE5?logo=kubernetes&logoColor=white" height="30" alt="Kubernetes">&nbsp;&nbsp;
-  <img src="https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white" height="30" alt="Docker">&nbsp;&nbsp;
-  <img src="https://img.shields.io/badge/GitHub_Actions-2088FF?logo=githubactions&logoColor=white" height="30" alt="GitHub Actions">
+  <img src="https://img.shields.io/badge/Azure-0078D4?style=for-the-badge&logo=microsoftazure&logoColor=white" alt="Azure">
+  <img src="https://img.shields.io/badge/Terraform-844FBA?style=for-the-badge&logo=terraform&logoColor=white" alt="Terraform">
+  <img src="https://img.shields.io/badge/Kubernetes-326CE5?style=for-the-badge&logo=kubernetes&logoColor=white" alt="Kubernetes">
+  <img src="https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="Docker">
+  <img src="https://img.shields.io/badge/GitHub_Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white" alt="GitHub Actions">
+  <img src="https://img.shields.io/badge/Argo_CD-EF7B4D?style=for-the-badge&logo=argo&logoColor=white" alt="Argo CD">
+  <img src="https://img.shields.io/badge/Helm-0F1689?style=for-the-badge&logo=helm&logoColor=white" alt="Helm">
+  <img src="https://img.shields.io/badge/Prometheus-E6522C?style=for-the-badge&logo=prometheus&logoColor=white" alt="Prometheus">
+  <img src="https://img.shields.io/badge/Grafana-F46800?style=for-the-badge&logo=grafana&logoColor=white" alt="Grafana">
 </p>
 
-<p>
-  <img src="https://img.shields.io/badge/Argo_CD-EF7B4D?logo=argo&logoColor=white" height="30" alt="Argo CD">&nbsp;&nbsp;
-  <img src="https://img.shields.io/badge/Helm-0F1689?logo=helm&logoColor=white" height="30" alt="Helm">&nbsp;&nbsp;
-  <img src="https://img.shields.io/badge/Prometheus-E6522C?logo=prometheus&logoColor=white" height="30" alt="Prometheus">&nbsp;&nbsp;
-  <img src="https://img.shields.io/badge/Grafana-F46800?logo=grafana&logoColor=white" height="30" alt="Grafana">
-</p>
-
-## Key Results
+## 📊 Key Results
 
 | Metric | Result |
 | --- | --- |
@@ -39,7 +36,7 @@ The project focuses on infrastructure automation, containerization, Kubernetes o
 
 CI/CD improvements were measured during separate optimization stages. Performance results reflect specific test scenarios rather than maximum system capacity.
 
-## Project Scope
+## 🎯 Project Scope
 
 My contribution focuses on the end-to-end DevOps implementation of an existing open-source application, rather than its business functionality.
 
@@ -49,7 +46,7 @@ My contribution focuses on the end-to-end DevOps implementation of an existing o
 - Established observability, alerting, and operational reliability.
 - Validated performance, autoscaling, and infrastructure behavior through practical testing.
 
-## Architecture
+## 🏗️ Architecture
 
 ```mermaid
 flowchart TD
@@ -96,7 +93,7 @@ flowchart TD
 
 Detailed infrastructure, delivery, and monitoring diagrams are available in the [Architecture Documentation](docs/architecture.md).
 
-## Technology Stack
+## 🛠️ Technology Stack
 
 | Area | Technologies |
 | --- | --- |
@@ -112,7 +109,7 @@ Detailed infrastructure, delivery, and monitoring diagrams are available in the 
 | Observability | Prometheus, Grafana, Alertmanager, Node Exporter, kube-state-metrics, PostgreSQL Exporter |
 | Testing | Vitest, Playwright, k6 |
 
-## CI/CD and GitOps
+## ⚙️ CI/CD and GitOps
 
 GitHub Actions automates application validation, container image publication, and GitOps-based delivery through Argo CD.
 
@@ -129,7 +126,7 @@ Unchanged components retain their existing image versions, avoiding unnecessary 
 
 See [GitOps and CI/CD](docs/gitops.md) for workflow details, security gates, optimization results, and rollback limitations.
 
-## Security
+## 🔒 Security
 
 - Mandatory dependency and container vulnerability checks.
 - Daily scheduled container image vulnerability scanning.
@@ -142,7 +139,7 @@ See [GitOps and CI/CD](docs/gitops.md) for workflow details, security gates, opt
 - Branch protection and pull request validation.
 - Remediation of vulnerable dependencies inherited from the original application.
 
-## Monitoring and Reliability
+## 📈 Monitoring and Reliability
 
 - Prometheus metrics collection with persistent storage and seven-day retention.
 - Grafana dashboards for application, database, and infrastructure monitoring.
@@ -156,7 +153,7 @@ Load testing validated backend performance and automatic scaling in both local K
 
 See [Load Testing and Autoscaling](docs/load-testing.md) for test scenarios, results, and limitations.
 
-## Deployment
+## 🚀 Deployment
 
 The project supports three deployment environments:
 
@@ -187,7 +184,7 @@ docker compose up --build -d
 
 Azure deployment requires environment-specific configuration, initial GitOps bootstrapping, and monitoring setup.
 
-## Repository Structure
+## 📂 Repository Structure
 
 ```text
 .
@@ -206,7 +203,7 @@ Azure deployment requires environment-specific configuration, initial GitOps boo
 └── compose.yaml            # Local container deployment
 ```
 
-## Documentation
+## 📚 Documentation
 
 | Document | Description |
 | --- | --- |
