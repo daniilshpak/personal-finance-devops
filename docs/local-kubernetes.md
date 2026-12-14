@@ -1,5 +1,21 @@
 # Local Kubernetes Deployment
 
+The application can be deployed locally using Kind and Helm without requiring an Azure subscription or cloud resources.
+
+## Environment Overview
+
+| Component | Configuration |
+| --- | --- |
+| Kubernetes | Kind |
+| Container images | Locally built Docker images |
+| Deployment | Helm |
+| Database | PostgreSQL StatefulSet |
+| Persistent storage | 1 GiB |
+| Ingress | Traefik |
+| Autoscaling | Horizontal Pod Autoscaler (HPA) |
+| Resource metrics | Metrics Server |
+| Secret management | Kubernetes Secrets |
+
 ## Prerequisites
 
 - Docker
@@ -8,7 +24,9 @@
 - Helm
 - k6 (optional, for load testing)
 
-## 1. Create a Kubernetes Cluster
+Run the following commands from the repository root.
+
+## 1. Create the Kubernetes Cluster
 
 ```bash
 kind create cluster --name finance-local
@@ -29,6 +47,8 @@ kind load docker-image \
   --name finance-local
 ```
 
+Images are loaded directly into the Kind cluster without using an external container registry.
+
 ## 3. Install Traefik
 
 ```bash
@@ -41,6 +61,8 @@ helm upgrade --install traefik traefik/traefik \
   --create-namespace \
   -f helm/traefik/values-local.yaml
 ```
+
+Traefik uses a ClusterIP Service and is accessed through port forwarding.
 
 ## 4. Install Metrics Server
 
@@ -60,12 +82,11 @@ Verify metrics availability:
 kubectl top nodes
 ```
 
-Metrics may take a short time to become available.
+Metrics Server provides resource metrics required by the HPA.
 
-The insecure kubelet TLS setting is intended for local
-development only and must not be used in production.
+The `--kubelet-insecure-tls` setting is intended for local development only and must not be used in production.
 
-## 5. Create Database Credentials
+## 5. Configure Database Credentials
 
 ```bash
 DB_USER=finance_user
@@ -80,8 +101,7 @@ kubectl create secret generic finance-db-secret \
 unset DB_USER DB_PASSWORD
 ```
 
-Database credentials are generated locally and are not
-stored in the Git repository.
+Database credentials are generated locally and are not committed to Git.
 
 ## 6. Deploy the Application
 
@@ -93,19 +113,25 @@ helm upgrade --install finance ./helm/finance \
   -f helm/finance/values-local.yaml
 ```
 
-## 7. Verify the Deployment
+Local configuration: [values-local.yaml](../helm/finance/values-local.yaml).
+
+## 7. Validate the Deployment
 
 ```bash
 kubectl get pods,svc,ingress,pvc,hpa -n finance
 kubectl get jobs -n finance
 ```
 
-Ensure that application pods are ready and the database
-migration job has completed successfully.
+Verify that:
+
+- Application Pods are ready.
+- PostgreSQL is running with persistent storage.
+- The database migration Job has completed successfully.
+- The HPA receives resource metrics.
 
 ## 8. Access the Application
 
-Add the following entry to the local hosts file:
+Add the following entry to `/etc/hosts`:
 
 ```text
 127.0.0.1 finance.test
@@ -117,7 +143,7 @@ Start port forwarding:
 kubectl port-forward svc/traefik 8080:80 -n traefik
 ```
 
-Open http://finance.test:8080 in a browser.
+Open `http://finance.test:8080` in a browser.
 
 Verify API availability:
 
@@ -127,20 +153,31 @@ curl -i http://finance.test:8080/api/accounts
 
 ## 9. Load Testing
 
-See [Load Testing and Autoscaling](load-testing.md)
-for instructions and validated test results.
+See [Load Testing and Autoscaling](load-testing.md) for test procedures and performance results.
 
 ## 10. Cleanup
 
-Remove the application while retaining database storage
-and credentials:
+Remove the application:
 
 ```bash
 helm uninstall finance -n finance
 ```
 
-To permanently remove the entire local cluster and its data:
+Permanently remove the local cluster and its data:
 
 ```bash
 kind delete cluster --name finance-local
 ```
+
+## Environment Differences
+
+| Component | Local | Azure |
+| --- | --- | --- |
+| Kubernetes | Kind | AKS |
+| Container images | Local builds | GHCR |
+| Deployment | Helm | Argo CD |
+| Database | PostgreSQL StatefulSet | Azure PostgreSQL Flexible Server |
+| Secret management | Kubernetes Secrets | Azure Key Vault |
+| Application access | HTTP and port forwarding | HTTPS and public Ingress |
+
+See [Azure Deployment](azure-deployment.md) for cloud infrastructure configuration.
