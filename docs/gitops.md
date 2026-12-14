@@ -1,44 +1,54 @@
 # GitOps and Continuous Delivery
 
-## Overview
+GitHub Actions handles Continuous Integration (CI), while Argo CD provides GitOps-based Continuous Delivery (CD) to Azure Kubernetes Service (AKS).
 
-The project uses GitHub Actions for Continuous Integration (CI)
-and Argo CD for GitOps-based Continuous Delivery (CD) to Azure
-Kubernetes Service (AKS).
+The `main` branch is the source of truth for the desired application and GitOps-managed infrastructure state.
 
-The `main` branch serves as the source of truth for the desired
-application and managed infrastructure state.
+## 1. CI/CD Workflow
 
-## 1. CI/CD Pipeline
+```text
+Developer Pull Request
+         |
+         v
+GitHub Actions: Tests, Validation, Build and Security Scan
+         |
+         v
+Merge to main
+         |
+         v
+Publish Container Images to GHCR
+         |
+         v
+Automated GitOps Pull Request
+         |
+         v
+Update Helm Image Tags
+         |
+         v
+Argo CD Synchronization
+         |
+         v
+Azure Kubernetes Service
+```
 
-1. A developer creates a pull request.
-2. GitHub Actions detects changed application components.
-3. Application tests and Helm validation are performed.
-4. Affected container images are built and scanned with Trivy.
-5. After merging into `main`, the required images are published to GHCR.
-6. Image tags are updated in `helm/finance/values-azure.yaml` using `yq`.
-7. An automated GitOps pull request is created and merged after required checks pass.
-8. Argo CD synchronizes the desired state with AKS.
+- Application tests and Helm validation run for all changes.
+- Only affected container images are built and scanned.
+- Images are published to GitHub Container Registry (GHCR) after merging into `main`.
+- Images are tagged with their source Git commit SHA.
+- Image tags are updated automatically using `yq`.
+- Automated GitOps pull requests are merged after required checks pass.
+- Argo CD reconciles the desired state with the cluster.
 
-Container images are tagged with their source Git commit SHA.
+Pipeline configuration: [ci.yml](../.github/workflows/ci.yml).
 
-## 2. CI/CD Optimization
+## 2. Selective Container Builds
 
-### Problem
+The original pipeline rebuilt all three container images regardless of which application component changed.
 
-The original pipeline rebuilt and scanned all three container
-images even when only one application component had changed.
-
-This increased CI execution time and caused unnecessary
-image publication and application rollouts.
-
-### Solution
-
-Component-specific change detection was introduced to build,
-scan and publish only affected container images.
+Component-specific change detection eliminates unnecessary builds, scans, image publication, and application rollouts.
 
 | Changes | Frontend | Backend | Migration |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `client/` | Build | Skip | Skip |
 | `server/` | Skip | Build | Build |
 | Both components | Build | Build | Build |
@@ -46,183 +56,136 @@ scan and publish only affected container images.
 | Documentation | Skip | Skip | Skip |
 | Infrastructure | Skip | Skip | Skip |
 
-Backend and migration images are rebuilt together because
-they share the server source directory and Dockerfile.
+Backend and migration images share the server source directory and Dockerfile, so they are rebuilt together.
 
-Application tests and Helm validation continue to run
-for all changes.
+### Change Detection
 
-### Change Detection and Image Versioning
+- Pull requests compare changed files against the Git merge base.
+- Pushes to `main` compare application source code against the source commits of the configured image tags.
+- Unchanged components retain their existing image versions.
+- If an image's source commit cannot be resolved, the corresponding component is rebuilt.
 
-- **Pull requests:** Changed files are detected using a Git
-  comparison against the merge base.
-- **Pushes to main:** Application source code is compared
-  against the source commits of the configured image tags.
-- **Independent versioning:** Only affected image tags are
-  updated. Unchanged components retain their existing versions.
-- **Fallback:** If an image's source commit cannot be resolved,
-  the corresponding component is rebuilt.
-
-Comparing source commits instead of only the latest push
-allows the pipeline to detect undelivered application changes.
-
-Documentation and infrastructure changes skip image builds
-when no undelivered application changes exist.
+Comparing source commits instead of only the latest push prevents undelivered application changes from being overlooked.
 
 ### Concurrency and Loop Prevention
 
-Outdated pull request workflows are cancelled automatically.
-
-Before creating a GitOps pull request, the pipeline verifies
-that its commit is still the latest `main` revision.
-
-Automated image tag updates do not trigger another image build
-when the configured images already represent the latest
-relevant application source code.
-
-This reduces the risk of outdated deployments and prevents
-recursive image builds and GitOps commits.
+- Outdated pull request workflows are cancelled automatically.
+- The pipeline checks that its commit is still the latest `main` revision before creating a GitOps pull request.
+- Image-tag-only updates do not trigger unnecessary image builds when the configured images already represent the latest relevant application source code.
 
 ## 3. Performance Results
 
-### Selective Container Builds
+### Docker Build Optimization
 
-| Scenario | Before | After | Observed reduction |
-|---|---:|---:|---:|
+| Scenario | Before | After | Reduction |
+| --- | ---: | ---: | ---: |
 | Full build | 120s | 105s | 12.5% |
 | Frontend-only | 120s | 36s | 70.0% |
 | Backend-only | 120s | 97s | 19.2% |
 | Documentation-only | 120s | Skipped | 100% |
 
-**Key results:**
+**Key achievement:** Reduced observed frontend-only Docker build time by 70% while preserving application tests and security validation.
 
-- Reduced observed frontend-only Docker-build time by 70%.
-- Eliminated unnecessary image builds for documentation changes.
-- Preserved application tests and security validation.
-
-The measurements compare one historical Docker-build execution
-with individual executions of the optimized pipeline.
-
-Percentages refer to the Docker-build job, not the entire CI
-pipeline. Results may vary between workflow runs.
+Documentation-only changes skip image builds when no undelivered application changes exist.
 
 ### GitOps Loop Prevention
 
-| Workflow execution | Duration |
-|---|---:|
+| Workflow | Duration |
+| --- | ---: |
 | Full pipeline | 4m 20s |
 | Image-tag-only update | 1m 14s |
 
-An approximately 72% reduction in total workflow duration
-was observed for an image-tag-only update before introducing
-component-specific builds.
+An approximately 72% reduction in total workflow duration was observed for image-tag-only updates before introducing selective builds.
 
-These measurements represent individual workflow executions.
+Measurements represent individual workflow executions rather than averaged benchmarks. Docker build reductions refer to the build job, not the entire CI pipeline.
 
-## 4. Security
+## 4. Pipeline Security
 
-The CI/CD pipeline implements the following security controls:
-
-- Production dependency scanning with `npm audit`.
-- Container vulnerability scanning with Trivy.
-- HIGH and CRITICAL vulnerabilities block image publication.
-- Required CI checks through GitHub branch protection.
-- Repository-scoped token stored in GitHub Actions Secrets.
-- Azure Key Vault integration through Workload Identity.
+| Control | Implementation |
+| --- | --- |
+| Dependency scanning | npm audit |
+| Container vulnerability scanning | Trivy |
+| Vulnerability gate | HIGH and CRITICAL vulnerabilities block image publication |
+| Branch protection | Required CI checks |
+| Automation credentials | Repository-scoped token stored in GitHub Actions Secrets |
+| Runtime secrets | Azure Key Vault and Workload Identity |
 
 ### Scheduled Vulnerability Scanning
 
-A separate workflow scans existing desired production images
-to detect newly discovered vulnerabilities.
+A separate workflow scans existing desired production images without rebuilding or deploying them.
 
-| Parameter | Value |
-|---|---|
-| Workflow | `.github/workflows/security-scan.yml` |
+| Parameter | Configuration |
+| --- | --- |
 | Schedule | Daily at 06:00 UTC |
-| Manual execution | `workflow_dispatch` |
+| Manual execution | Enabled |
 | Scanner | Trivy |
 | Severity | HIGH, CRITICAL |
-| Strategy | Parallel matrix jobs |
+| Execution | Parallel matrix jobs |
 | Fail-fast | Disabled |
 
 Image references are retrieved from the Azure Helm values file.
 
-The workflow scans images stored in GHCR without rebuilding
-or deploying them.
+Workflow configuration: [security-scan.yml](../.github/workflows/security-scan.yml).
 
-The initial manual execution completed successfully in 25 seconds.
+## 5. Argo CD Applications
 
-Results are available under **GitHub Actions > Scheduled Security Scan**.
+Argo CD manages six application and infrastructure components.
 
-## 5. Argo CD and Infrastructure GitOps
+| Application | Responsibility | Namespace |
+| --- | --- | --- |
+| finance | Application workloads | finance |
+| monitoring | Prometheus, Grafana and Alertmanager | monitoring |
+| postgres-exporter | PostgreSQL metrics | monitoring |
+| traefik | Ingress controller | traefik |
+| cert-manager | Certificate management | cert-manager |
+| certificates | TLS certificate resources | finance |
 
-Argo CD manages both application and infrastructure resources.
-
-| Application | Source | Namespace | Prune |
-|---|---|---|---|
-| finance | Custom Helm chart | finance | Enabled |
-| monitoring | External Helm chart | monitoring | Enabled |
-| traefik | External Helm chart | traefik | Enabled |
-| cert-manager | External Helm chart | cert-manager | Disabled |
-| certificates | Kubernetes manifests | finance | Disabled |
-
-All five Applications use automated synchronization
-and self-healing.
+Application definitions are stored in [`infrastructure/argocd`](../infrastructure/argocd).
 
 ### Deployment Sources
 
-- **Custom Helm chart:** Application resources are rendered
-  from `helm/finance` using `values-azure.yaml`.
-- **External Helm charts:** Pinned chart versions are combined
-  with custom values stored in the Git repository.
-- **Kubernetes manifests:** Certificate and ClusterIssuer
-  resources are applied directly without Helm rendering.
+- Custom Helm chart for the application.
+- External Helm charts with pinned versions and repository-managed values.
+- Kubernetes manifests for certificate resources.
+
+### Synchronization
+
+Automated synchronization reconciles cluster resources with the desired state in Git.
+
+Self-healing corrects configuration drift. Pruning removes resources that are no longer defined in Git where enabled.
+
+Pruning is intentionally disabled for cert-manager and certificates to reduce the risk of accidental resource deletion.
 
 ### Infrastructure Migration
 
-Traefik, cert-manager and certificate resources were migrated
-from manually managed deployments to Argo CD.
+Traefik, cert-manager, and certificate resources were migrated from manually managed deployments to Argo CD without uninstalling the existing Helm releases.
 
-Existing resources were adopted without uninstalling
-the Helm releases.
+Verified results:
 
-**Verified results:**
-
-- Traefik public IP address preserved.
+- Existing Traefik public IP address preserved.
 - Existing TLS certificate preserved.
 - AKS-managed webhook configuration preserved.
-- All five Applications Synced and Healthy.
 
-Automatic pruning is disabled for cert-manager and certificates
-to reduce the risk of accidental resource deletion.
-
-Targeted `ignoreDifferences` rules preserve AKS-managed
-webhook namespace selector expressions.
-
-Argo CD Application definitions are stored in
-`infrastructure/argocd` and are applied manually using `kubectl`.
+Targeted `ignoreDifferences` rules prevent conflicts with AKS-managed webhook namespace selectors.
 
 ## 6. Deployment Order
 
-Argo CD Sync Waves control the application deployment sequence.
+Argo CD Sync Waves enforce the application deployment sequence.
 
 | Wave | Resources |
-|---:|---|
+| ---: | --- |
 | 0 | Configuration, Services, ServiceAccounts and SecretProviderClasses |
 | 1 | Database migration Job |
-| 2 | Backend Deployment and HPA |
+| 2 | Backend Deployment and Horizontal Pod Autoscaler (HPA) |
 | 3 | Frontend Deployment |
 
-The migration Job must complete successfully before
-subsequent deployment waves proceed.
+Database migrations must complete successfully before subsequent deployment waves proceed.
 
-Migration Job names include a hash of the migration image tag,
-allowing a new Job to be created when the image version changes.
+Migration Job names include a hash of the migration image tag, allowing a new Job to be created when the image version changes.
 
 ## 7. Rollback
 
-Git-based image rollback was validated before introducing
-component-specific change detection.
+Git-based image rollback was validated before introducing selective builds.
 
 The original procedure was:
 
@@ -233,45 +196,32 @@ The original procedure was:
 
 Database schema rollback is not performed automatically.
 
-The optimized pipeline may detect newer application source code
-after a rollback and trigger another build.
-
-Rollback behavior therefore requires revalidation.
+The optimized pipeline may detect newer application source code and trigger another build after a rollback. Rollback behavior therefore requires revalidation.
 
 ## 8. Validation Results
 
 | Scenario | Result |
-|---|---|
+| --- | --- |
 | Automated image publication and GitOps delivery | Passed |
-| Automatic GitOps PR merge | Passed |
+| Automatic GitOps pull request merge | Passed |
 | CI/CD loop prevention | Passed |
 | Self-healing and resource pruning | Passed |
 | Git-based rollback before CI optimization | Passed |
 | Infrastructure migration to Argo CD | Passed |
 | Public IP and TLS certificate preservation | Passed |
-| Optimized full image build | Passed |
-| Frontend-only build and scan | Passed |
-| Backend-only and migration build and scan | Passed |
+| Selective container builds | Passed |
 | Documentation-only build prevention | Passed |
 | Manual scheduled security workflow execution | Passed |
 
-Selective builds were validated using isolated test pull
-requests that were closed without merging into `main`.
+Selective builds were validated using isolated test pull requests that were closed without merging into `main`.
 
 ## 9. Design Trade-offs
 
-- Application tests run for all changes to maintain
-  cross-component compatibility.
-- The latest-revision check reduces deployment race conditions
-  but does not provide an atomic deployment lock.
-- Scheduled scans inspect desired images in Git rather than
-  actual running containers in AKS.
+- Application tests run for all changes to maintain cross-component compatibility.
+- The latest-revision check reduces deployment race conditions but does not provide an atomic deployment lock.
+- Scheduled vulnerability scans inspect desired images in Git rather than actual running containers.
 - Vulnerability remediation remains manual.
-- Automatic scheduled execution and rollback after CI
-  optimization require further verification.
-- Argo CD Application definitions require manual application.
-  An App of Apps approach could automate their management.
-- Database migrations must remain compatible with
-  application rollback requirements.
-- Helm release metadata remains after infrastructure migration.
-  Future changes should be managed through Git and Argo CD.
+- Rollback after CI optimization requires revalidation.
+- Argo CD Application definitions are applied manually. An App of Apps approach could automate their management.
+- Database migrations must remain compatible with application rollback requirements.
+- Infrastructure changes are managed through Git and Argo CD after migration.
