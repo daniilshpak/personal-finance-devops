@@ -4,15 +4,26 @@ End-to-end DevOps implementation for a full-stack personal finance application d
 
 The project focuses on infrastructure automation, containerization, Kubernetes orchestration, secure CI/CD, GitOps, observability, and operational reliability.
 
-![Azure](https://img.shields.io/badge/Azure-0078D4?logo=microsoftazure&logoColor=white)
-![Terraform](https://img.shields.io/badge/Terraform-844FBA?logo=terraform&logoColor=white)
-![Kubernetes](https://img.shields.io/badge/Kubernetes-326CE5?logo=kubernetes&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
-![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?logo=githubactions&logoColor=white)
-![Argo CD](https://img.shields.io/badge/Argo_CD-EF7B4D?logo=argo&logoColor=white)
-![Helm](https://img.shields.io/badge/Helm-0F1689?logo=helm&logoColor=white)
-![Prometheus](https://img.shields.io/badge/Prometheus-E6522C?logo=prometheus&logoColor=white)
-![Grafana](https://img.shields.io/badge/Grafana-F46800?logo=grafana&logoColor=white)
+<p>
+  <img src="https://img.shields.io/badge/Azure-0078D4?logo=microsoftazure&logoColor=white" height="24" alt="Azure">
+  <img src="https://img.shields.io/badge/Terraform-844FBA?logo=terraform&logoColor=white" height="24" alt="Terraform">
+  <img src="https://img.shields.io/badge/Kubernetes-326CE5?logo=kubernetes&logoColor=white" height="24" alt="Kubernetes">
+  <img src="https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white" height="24" alt="Docker">
+  <img src="https://img.shields.io/badge/GitHub_Actions-2088FF?logo=githubactions&logoColor=white" height="24" alt="GitHub Actions">
+  <img src="https://img.shields.io/badge/Argo_CD-EF7B4D?logo=argo&logoColor=white" height="24" alt="Argo CD">
+  <img src="https://img.shields.io/badge/Helm-0F1689?logo=helm&logoColor=white" height="24" alt="Helm">
+  <img src="https://img.shields.io/badge/Prometheus-E6522C?logo=prometheus&logoColor=white" height="24" alt="Prometheus">
+  <img src="https://img.shields.io/badge/Grafana-F46800?logo=grafana&logoColor=white" height="24" alt="Grafana">
+</p>
+
+<p>
+  <a href="https://github.com/daniilshpak/personal-finance-devops/actions/workflows/ci.yml">
+    <img src="https://github.com/daniilshpak/personal-finance-devops/actions/workflows/ci.yml/badge.svg?branch=main" height="24" alt="CI/CD Status">
+  </a>
+  <a href="https://github.com/daniilshpak/personal-finance-devops/actions/workflows/security-scan.yml">
+    <img src="https://github.com/daniilshpak/personal-finance-devops/actions/workflows/security-scan.yml/badge.svg?branch=main" height="24" alt="Security Scan Status">
+  </a>
+</p>
 
 ## Key Results
 
