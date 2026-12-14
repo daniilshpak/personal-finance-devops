@@ -1,28 +1,27 @@
 # Personal Finance | DevOps Project
 
+<p>
+  <a href="https://github.com/daniilshpak/personal-finance-devops/actions/workflows/ci.yml"><img src="https://github.com/daniilshpak/personal-finance-devops/actions/workflows/ci.yml/badge.svg?branch=main" height="20" alt="CI Status"></a>&nbsp;&nbsp;
+  <a href="https://github.com/daniilshpak/personal-finance-devops/actions/workflows/security-scan.yml"><img src="https://github.com/daniilshpak/personal-finance-devops/actions/workflows/security-scan.yml/badge.svg?branch=main" height="20" alt="Security Scan Status"></a>
+</p>
+
 End-to-end DevOps implementation for a full-stack personal finance application deployed on Microsoft Azure.
 
 The project focuses on infrastructure automation, containerization, Kubernetes orchestration, secure CI/CD, GitOps, observability, and operational reliability.
 
 <p>
-  <img src="https://img.shields.io/badge/Azure-0078D4?logo=microsoftazure&logoColor=white" height="24" alt="Azure">
-  <img src="https://img.shields.io/badge/Terraform-844FBA?logo=terraform&logoColor=white" height="24" alt="Terraform">
-  <img src="https://img.shields.io/badge/Kubernetes-326CE5?logo=kubernetes&logoColor=white" height="24" alt="Kubernetes">
-  <img src="https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white" height="24" alt="Docker">
-  <img src="https://img.shields.io/badge/GitHub_Actions-2088FF?logo=githubactions&logoColor=white" height="24" alt="GitHub Actions">
-  <img src="https://img.shields.io/badge/Argo_CD-EF7B4D?logo=argo&logoColor=white" height="24" alt="Argo CD">
-  <img src="https://img.shields.io/badge/Helm-0F1689?logo=helm&logoColor=white" height="24" alt="Helm">
-  <img src="https://img.shields.io/badge/Prometheus-E6522C?logo=prometheus&logoColor=white" height="24" alt="Prometheus">
-  <img src="https://img.shields.io/badge/Grafana-F46800?logo=grafana&logoColor=white" height="24" alt="Grafana">
+  <img src="https://img.shields.io/badge/Azure-0078D4?logo=microsoftazure&logoColor=white" height="30" alt="Azure">&nbsp;&nbsp;
+  <img src="https://img.shields.io/badge/Terraform-844FBA?logo=terraform&logoColor=white" height="30" alt="Terraform">&nbsp;&nbsp;
+  <img src="https://img.shields.io/badge/Kubernetes-326CE5?logo=kubernetes&logoColor=white" height="30" alt="Kubernetes">&nbsp;&nbsp;
+  <img src="https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white" height="30" alt="Docker">&nbsp;&nbsp;
+  <img src="https://img.shields.io/badge/GitHub_Actions-2088FF?logo=githubactions&logoColor=white" height="30" alt="GitHub Actions">
 </p>
 
 <p>
-  <a href="https://github.com/daniilshpak/personal-finance-devops/actions/workflows/ci.yml">
-    <img src="https://github.com/daniilshpak/personal-finance-devops/actions/workflows/ci.yml/badge.svg?branch=main" height="24" alt="CI/CD Status">
-  </a>
-  <a href="https://github.com/daniilshpak/personal-finance-devops/actions/workflows/security-scan.yml">
-    <img src="https://github.com/daniilshpak/personal-finance-devops/actions/workflows/security-scan.yml/badge.svg?branch=main" height="24" alt="Security Scan Status">
-  </a>
+  <img src="https://img.shields.io/badge/Argo_CD-EF7B4D?logo=argo&logoColor=white" height="30" alt="Argo CD">&nbsp;&nbsp;
+  <img src="https://img.shields.io/badge/Helm-0F1689?logo=helm&logoColor=white" height="30" alt="Helm">&nbsp;&nbsp;
+  <img src="https://img.shields.io/badge/Prometheus-E6522C?logo=prometheus&logoColor=white" height="30" alt="Prometheus">&nbsp;&nbsp;
+  <img src="https://img.shields.io/badge/Grafana-F46800?logo=grafana&logoColor=white" height="30" alt="Grafana">
 </p>
 
 ## Key Results
