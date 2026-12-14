@@ -10,12 +10,17 @@ Selected technical issues encountered during the implementation of the project's
 
 **Resolution:**
 
-- Implemented change detection based on the source commits associated with deployed image tags.
-- Configured selective image builds based on component-specific changes.
-- Skipped unnecessary image builds for documentation and image tag updates.
+- Implemented loop prevention to avoid redundant image builds after automated image tag updates.
+- Introduced component-specific change detection based on the source commits associated with configured image tags.
+- Skipped unnecessary image builds when application source code remained unchanged.
 - Preserved application tests, Helm validation, and security checks.
 
-**Verification:** Pipeline execution time for image tag updates decreased from 4m 20s to 1m 14s, a reduction of approximately 72%.
+**Verification:**
+
+- GitOps loop prevention: observed workflow duration decreased from 4m 20s to 1m 14s for image-tag-only updates, a reduction of approximately 72%.
+- Selective builds: observed build job duration decreased from 120s to 36s for frontend-only changes, a reduction of 70%.
+
+These results were recorded during separate optimization stages.
 
 **Related documentation:** [GitOps and CI/CD](gitops.md)
 

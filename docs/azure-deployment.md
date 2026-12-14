@@ -2,6 +2,8 @@
 
 The application runs on Azure Kubernetes Service (AKS). Azure infrastructure is provisioned with Terraform, Kubernetes resources are defined using Helm, and deployments are managed by Argo CD through GitOps.
 
+This document describes infrastructure provisioning, database configuration, secret management, and deployment validation. Initial GitOps bootstrapping and monitoring configuration require additional manual setup.
+
 ## Infrastructure Overview
 
 | Component | Configuration |
@@ -45,6 +47,7 @@ The `bootstrap` configuration provisions remote state storage. The `azure` confi
 - Terraform
 - kubectl
 - Helm
+- OpenSSL
 
 Authenticate to Azure:
 
@@ -184,14 +187,14 @@ GRANT USAGE, SELECT ON SEQUENCES
 TO finance_backend;
 ```
 
-Generate unique passwords:
+Generate unique passwords in a separate terminal:
 
 ```bash
 openssl rand -hex 24
 openssl rand -hex 24
 ```
 
-Assign the passwords through PostgreSQL:
+Assign the passwords through the PostgreSQL session:
 
 ```sql
 \password finance_backend
@@ -257,7 +260,7 @@ Kubernetes Secret
 Container environment variable
 ```
 
-The Container Storage Interface (CSI) integration retrieves secrets from Azure Key Vault and synchronizes them into Kubernetes Secrets.
+The Container Storage Interface (CSI) integration retrieves application secrets from Azure Key Vault and synchronizes them into Kubernetes Secrets.
 
 Secret values are not stored in Helm values or committed to Git.
 
@@ -277,9 +280,35 @@ The configuration:
 
 Environment-specific settings include Managed Identity client IDs, Azure tenant ID, Key Vault name, PostgreSQL hostname, and domain configuration.
 
-Argo CD manages application deployments from the `main` branch with automated synchronization, self-healing, and pruning enabled.
+These settings must match the provisioned Azure environment before deployment.
 
-See [GitOps](gitops.md) for deployment configuration and workflow details.
+### GitOps Bootstrap
+
+Argo CD manages application and infrastructure deployments from the `main` branch.
+
+Application definitions are maintained in [`infrastructure/argocd`](../infrastructure/argocd).
+
+Initial deployment requires:
+
+- Installing Argo CD and configuring repository access where required.
+- Configuring the environment-specific Helm values.
+- Configuring application authentication secrets.
+- Applying the Argo CD Application definitions in the appropriate dependency order.
+- Configuring DNS records for the public ingress endpoint.
+
+See [GitOps and Continuous Delivery](gitops.md) for deployment sources, synchronization policies, and application deployment order.
+
+### Monitoring Prerequisites
+
+The monitoring stack requires additional configuration:
+
+- A dedicated PostgreSQL monitoring account and its password stored in Key Vault.
+- A Telegram bot token stored in Key Vault.
+- An Alertmanager configuration Secret containing the Telegram notification settings.
+
+The [Alertmanager configuration example](examples/alertmanager-config.yaml) provides the notification configuration template. A valid Telegram chat ID must be configured before use.
+
+Monitoring configuration is maintained in [`helm/monitoring`](../helm/monitoring) and [`helm/postgres-exporter`](../helm/postgres-exporter).
 
 ### Application Request Flow
 
@@ -344,6 +373,8 @@ The environment is designed within Azure trial subscription budget and compute q
 | Seven-day backup retention | Limited recovery window |
 | Locally redundant storage (LRS) | No regional outage protection |
 | PostgreSQL without high availability | No automatic standby failover |
+
+Managed database backups are configured, but full Point-in-Time Recovery (PITR) validation remains incomplete due to Azure resource limitations.
 
 These decisions reduce infrastructure costs while limiting availability and scalability compared to a production-grade environment.
 

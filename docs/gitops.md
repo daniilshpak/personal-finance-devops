@@ -19,10 +19,13 @@ Merge to main
 Publish Container Images to GHCR
          |
          v
+Update Helm Image Tags
+         |
+         v
 Automated GitOps Pull Request
          |
          v
-Update Helm Image Tags
+Merge GitOps Pull Request
          |
          v
 Argo CD Synchronization
@@ -31,7 +34,7 @@ Argo CD Synchronization
 Azure Kubernetes Service
 ```
 
-- Application tests and Helm validation run for all changes.
+- Frontend and backend tests, Playwright end-to-end (E2E) tests, and Helm validation run for all changes.
 - Only affected container images are built and scanned.
 - Images are published to GitHub Container Registry (GHCR) after merging into `main`.
 - Images are tagged with their source Git commit SHA.
@@ -211,9 +214,11 @@ The optimized pipeline may detect newer application source code and trigger anot
 | Public IP and TLS certificate preservation | Passed |
 | Selective container builds | Passed |
 | Documentation-only build prevention | Passed |
-| Manual scheduled security workflow execution | Passed |
+| Manual execution of the security scanning workflow | Passed |
 
 Selective builds were validated using isolated test pull requests that were closed without merging into `main`.
+
+Automatic execution of the scheduled security scanning workflow has not been independently validated.
 
 ## 9. Design Trade-offs
 
