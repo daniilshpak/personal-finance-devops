@@ -58,11 +58,7 @@ My contribution focuses on the **end-to-end DevOps implementation** of an existi
 The application runs on Azure Kubernetes Service with HTTPS ingress, private database connectivity, centralized secret management, and integrated monitoring.
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/azure-architecture-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="docs/images/azure-architecture-light.svg">
-    <img alt="Personal Finance Azure Architecture" src="docs/images/azure-architecture-light.svg" width="100%">
-  </picture>
+  <img alt="Personal Finance Azure Architecture" src="docs/images/azure-architecture-light.svg" width="100%">
 </p>
 
 <p align="center">
@@ -74,11 +70,7 @@ The application runs on Azure Kubernetes Service with HTTPS ingress, private dat
 GitHub Actions validates changes and publishes container images. Argo CD continuously reconciles the Kubernetes environment with the desired state stored in Git.
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/cicd-gitops-dark.png">
-    <source media="(prefers-color-scheme: light)" srcset="docs/images/cicd-gitops-light.png">
-    <img alt="Personal Finance CI/CD and GitOps" src="docs/images/cicd-gitops-light.png" width="100%">
-  </picture>
+  <img alt="Personal Finance CI/CD and GitOps" src="docs/images/cicd-gitops-light.png" width="100%">
 </p>
 
 Both diagrams provide a high-level overview of the system.
