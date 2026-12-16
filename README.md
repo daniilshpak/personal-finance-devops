@@ -24,20 +24,17 @@ The project focuses on **infrastructure automation, containerization, Kubernetes
   <img src="https://img.shields.io/badge/Grafana-F46800?style=for-the-badge&logo=grafana&logoColor=white" height="30" alt="Grafana">
 </p>
 
-<p>
-  <a href="#-key-results">Key Results</a> ·
-  <a href="#-architecture">Architecture</a> ·
-  <a href="#-technology-stack">Technology Stack</a> ·
-  <a href="#-cicd--gitops">CI/CD &amp; GitOps</a>
-  <br>
-  <a href="#-kubernetes-deployment">Kubernetes</a> ·
-  <a href="#-security">Security</a> ·
-  <a href="#-observability">Observability</a> ·
-  <a href="#-deployment">Deployment</a> ·
-  <a href="#-documentation">Documentation</a>
-</p>
-
 </div>
+
+---
+
+### 🧭 Quick Navigation
+
+**[Key Results](#-key-results) · [Architecture](#-architecture) · [Technology Stack](#-technology-stack) · [CI/CD & GitOps](#-cicd--gitops) · [Kubernetes](#-kubernetes-deployment)**
+
+**[Security](#-security) · [Observability](#-observability) · [Deployment](#-deployment) · [Documentation](#-documentation)**
+
+---
 
 ## 📊 Key Results
 
