@@ -70,7 +70,7 @@ flowchart TB
 | Workload Identity | Authentication to Azure resources without stored client credentials |
 | Horizontal Pod Autoscaler | Automatic backend scaling based on CPU utilization |
 
-The database is accessible through the private network without a public endpoint. Application workloads retrieve secrets through Azure Workload Identity and the Secrets Store CSI Driver.
+The database is accessible through the private network without a public endpoint. Application workloads access secrets from Azure Key Vault through the Secrets Store CSI Driver, authenticated using Azure Workload Identity.
 
 AKS uses Azure CNI Overlay, with a separate address range for Kubernetes Pods.
 
@@ -81,7 +81,7 @@ flowchart TD
     Developer["Developer"] --> PR["Pull Request"]
     PR --> CI["GitHub Actions"]
 
-    CI --> Checks["Application Tests, Security Checks and Helm Validation"]
+    CI --> Checks["Application Tests, Security Checks, Helm Validation and Required Image Builds"]
     Checks --> Merge["Merge to Main"]
     Merge --> Detect["Detect Component Changes"]
 
@@ -103,12 +103,10 @@ flowchart TD
 
 ### Delivery Design
 
-- Pull requests are validated before merging.
-- Container images are built selectively based on component changes.
-- Security gates block vulnerable dependencies and container images.
-- Image tags are updated through automated GitOps pull requests.
-- Argo CD reconciles the cluster with the desired state stored in Git.
-- Database migrations execute before application workloads are updated.
+- **Automated validation** — pull request checks and mandatory dependency and container vulnerability scanning.
+- **Selective builds** — only affected application components are rebuilt.
+- **GitOps delivery** — automated image tag updates and continuous reconciliation through Argo CD.
+- **Ordered deployments** — database migrations complete before application workloads are updated.
 
 Documentation-only and image-tag-only changes skip image builds when no undelivered application changes exist.
 
@@ -138,7 +136,7 @@ flowchart LR
     Prometheus -->|Scrapes metrics| PGExporter
 
     Grafana -->|Queries metrics| Prometheus
-    Prometheus -->|Firing alerts| Alertmanager
+    Prometheus -->|Alerts| Alertmanager
     Alertmanager -->|Notifications| Telegram
 
     KV -->|Telegram bot token via CSI| Alertmanager
@@ -159,6 +157,26 @@ flowchart LR
 | Telegram | Delivery of operational alerts |
 
 Prometheus retains metrics for seven days using persistent storage. Monitoring covers application performance, Kubernetes workloads, node resources, and database health.
+
+<p align="center">
+  <img src="images/telegram-alerts.png" alt="Alertmanager Telegram firing and resolved notifications" width="450">
+</p>
+
+<p align="center"><em>Controlled integration test demonstrating firing and resolved notifications.</em></p>
+
+See the [Alertmanager configuration example](examples/alertmanager-config.yaml). A valid Telegram chat ID is required before use.
+
+## 4. Security and Operational Safeguards
+
+- **Vulnerability management** — mandatory dependency and container vulnerability checks, daily scheduled image scanning, and remediation of vulnerable dependencies inherited from the original application.
+- **Container hardening** — non-root backend and migration containers.
+- **Private networking** — PostgreSQL connectivity without a public database endpoint.
+- **Secret management** — Azure Key Vault integration through the Secrets Store CSI Driver.
+- **Least-privilege access** — dedicated workload identities with secret-level permissions and separate database roles for application operations and schema migrations.
+- **Encrypted traffic** — HTTPS termination with automated certificate management.
+- **Repository protection** — branch protection and mandatory pull request validation.
+
+Application health is checked through startup, readiness and liveness probes. Database readiness is checked before migrations. Managed PostgreSQL backups retain data for seven days. See [Azure deployment](azure-deployment.md#7-infrastructure-trade-offs) for recovery limitations and [GitOps](gitops.md#4-pipeline-security) for pipeline controls.
 
 ## Related Documentation
 

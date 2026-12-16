@@ -59,6 +59,8 @@ Component-specific change detection eliminates unnecessary builds, scans, image 
 | Documentation | Skip | Skip | Skip |
 | Infrastructure | Skip | Skip | Skip |
 
+Build decisions also account for undelivered application changes.
+
 Backend and migration images share the server source directory and Dockerfile, so they are rebuilt together.
 
 ### Change Detection
@@ -83,7 +85,7 @@ Comparing source commits instead of only the latest push prevents undelivered ap
 | Scenario | Before | After | Reduction |
 | --- | ---: | ---: | ---: |
 | Full build | 120s | 105s | 12.5% |
-| Frontend-only | 120s | 36s | 70.0% |
+| Frontend-only | 120s | [36s](https://github.com/daniilshpak/personal-finance-devops/actions/runs/48846994818/job/150202769636) | 70.0% |
 | Backend-only | 120s | 97s | 19.2% |
 | Documentation-only | 120s | Skipped | 100% |
 
@@ -95,8 +97,8 @@ Documentation-only changes skip image builds when no undelivered application cha
 
 | Workflow | Duration |
 | --- | ---: |
-| Full pipeline | 4m 20s |
-| Image-tag-only update | 1m 14s |
+| Full pipeline | [4m 20s](https://github.com/daniilshpak/personal-finance-devops/actions/runs/48204766735) |
+| Image-tag-only update | [1m 14s](https://github.com/daniilshpak/personal-finance-devops/actions/runs/48205920146) |
 
 An approximately 72% reduction in total workflow duration was observed for image-tag-only updates before introducing selective builds.
 
@@ -114,6 +116,8 @@ Measurements represent individual workflow executions rather than averaged bench
 | Runtime secrets | Azure Key Vault and Workload Identity |
 
 ### Scheduled Vulnerability Scanning
+
+All three application images passed vulnerability checks during both [manual](https://github.com/daniilshpak/personal-finance-devops/actions/runs/48846202753) and [scheduled](https://github.com/daniilshpak/personal-finance-devops/actions/runs/49434302737) workflow executions.
 
 A separate workflow scans existing desired production images without rebuilding or deploying them.
 
@@ -205,7 +209,7 @@ The optimized pipeline may detect newer application source code and trigger anot
 
 | Scenario | Result |
 | --- | --- |
-| Automated image publication and GitOps delivery | Passed |
+| Automated image publication and GitOps delivery | [Passed](https://github.com/daniilshpak/personal-finance-devops/actions/runs/48204766735) |
 | Automatic GitOps pull request merge | Passed |
 | CI/CD loop prevention | Passed |
 | Self-healing and resource pruning | Passed |
@@ -214,11 +218,12 @@ The optimized pipeline may detect newer application source code and trigger anot
 | Public IP and TLS certificate preservation | Passed |
 | Selective container builds | Passed |
 | Documentation-only build prevention | Passed |
-| Manual execution of the security scanning workflow | Passed |
+| Manual execution of the security scanning workflow | [Passed](https://github.com/daniilshpak/personal-finance-devops/actions/runs/48846202753) |
+| Automatic scheduled security scanning | [Passed](https://github.com/daniilshpak/personal-finance-devops/actions/runs/49434302737) |
 
 Selective builds were validated using isolated test pull requests that were closed without merging into `main`.
 
-Automatic execution of the scheduled security scanning workflow has not been independently validated.
+Both manual and scheduled security scans completed successfully for all three application images.
 
 ## 9. Design Trade-offs
 
