@@ -100,7 +100,9 @@ GitHub Actions automates testing, selective container builds, security checks, a
   <img alt="Personal Finance CI/CD and GitOps" src="docs/images/cicd-gitops-light.png" width="100%">
 </p>
 
-**[Explore architecture and security →](docs/architecture.md)**
+> **Explore further**
+>
+> **[Explore Architecture & Security →](docs/architecture.md)**
 
 <a name="nav-cicd-gitops"></a>
 
@@ -110,7 +112,9 @@ The CI/CD pipeline uses component-based change detection, mandatory security gat
 
 ![Successful GitHub Actions workflow](docs/images/github-actions-pipeline.png)
 
-**[Explore CI/CD, security gates and pipeline optimization →](docs/gitops.md)**
+> **Explore further**
+>
+> **[Explore CI/CD & GitOps →](docs/gitops.md)**
 
 <a name="nav-kubernetes-deployment"></a>
 
@@ -120,7 +124,9 @@ Helm and Argo CD manage application delivery, ordered database migrations, healt
 
 ![Argo CD application synchronization and resource health](docs/images/argocd-application.png)
 
-**[Explore Azure deployment and configuration →](docs/azure-deployment.md)**
+> **Explore further**
+>
+> **[Explore Azure Deployment →](docs/azure-deployment.md)**
 
 <a name="nav-security"></a>
 
@@ -138,7 +144,9 @@ Security is integrated across infrastructure, application delivery, and runtime 
 | **Encrypted Traffic** | HTTPS and automated TLS certificate management |
 | **Repository Protection** | Branch protection and mandatory pull request checks |
 
-**[Explore security architecture →](docs/architecture.md#4-security-and-operational-safeguards)**
+> **Explore further**
+>
+> **[Explore Security Architecture →](docs/architecture.md#4-security-and-operational-safeguards)**
 
 <a name="nav-observability"></a>
 
@@ -148,9 +156,9 @@ Prometheus collects and stores application and infrastructure metrics, Grafana p
 
 ![Grafana application monitoring during Azure testing](docs/images/grafana-dashboard.png)
 
-**[Explore monitoring and Telegram alerts →](docs/architecture.md#3-monitoring-and-alerting-architecture)**
-
-**[View k6 results, autoscaling and K9s evidence →](docs/load-testing.md)**
+> **Explore further**
+>
+> **[Explore Monitoring & Alerting →](docs/architecture.md#3-monitoring-and-alerting-architecture)** · **[View Load Testing & Autoscaling Results →](docs/load-testing.md)**
 
 <a name="nav-deployment"></a>
 
