@@ -30,11 +30,13 @@ The project focuses on **infrastructure automation, containerization, Kubernetes
 
 ### 🧭 Quick Navigation
 
-**[Key Results](#-key-results) · [Architecture](#-architecture) · [Technology Stack](#-technology-stack) · [CI/CD & GitOps](#-cicd--gitops) · [Kubernetes](#-kubernetes-deployment)**
+**[Key Results](#nav-results) · [Architecture](#nav-architecture) · [Technology Stack](#nav-technology-stack) · [CI/CD & GitOps](#nav-cicd-gitops) · [Kubernetes](#nav-kubernetes-deployment)**
 
-**[Security](#-security) · [Observability](#-observability) · [Deployment](#-deployment) · [Documentation](#-documentation)**
+**[Security](#nav-security) · [Observability](#nav-observability) · [Deployment](#nav-deployment) · [Documentation](#nav-documentation)**
 
 ---
+
+<a name="nav-results"></a>
 
 ## 📊 Key Results
 
@@ -54,6 +56,8 @@ The project focuses on **infrastructure automation, containerization, Kubernetes
 ## 🎯 Project Scope
 
 My contribution is the **end-to-end DevOps implementation** of an existing open-source application, covering Azure infrastructure provisioning with Terraform, containerization, secure CI/CD, GitOps-based delivery, Kubernetes orchestration, cloud security, observability, and performance validation.
+
+<a name="nav-architecture"></a>
 
 ## 🏗️ Architecture
 
@@ -79,6 +83,8 @@ GitHub Actions validates changes and publishes container images. Argo CD continu
 
 **[Explore architecture and security →](docs/architecture.md)**
 
+<a name="nav-technology-stack"></a>
+
 ## 🛠️ Technology Stack
 
 | Area | Technologies |
@@ -95,6 +101,8 @@ GitHub Actions validates changes and publishes container images. Argo CD continu
 | 📊 Observability | Prometheus, Grafana, Alertmanager, Node Exporter, kube-state-metrics, PostgreSQL Exporter |
 | 🧪 Testing | Vitest, Playwright, k6 |
 
+<a name="nav-cicd-gitops"></a>
+
 ## ⚙️ CI/CD & GitOps
 
 GitHub Actions automates tests, selective image builds, vulnerability scanning, and GitOps pull requests. Argo CD reconciles the desired state in Git with the cluster.
@@ -102,6 +110,8 @@ GitHub Actions automates tests, selective image builds, vulnerability scanning, 
 ![Successful GitHub Actions workflow](docs/images/github-actions-pipeline.png)
 
 **[Explore CI/CD, security gates and pipeline optimization →](docs/gitops.md)**
+
+<a name="nav-kubernetes-deployment"></a>
 
 ## ☸️ Kubernetes Deployment
 
@@ -111,11 +121,15 @@ Helm and Argo CD manage application delivery, ordered database migrations, healt
 
 **[Explore Azure deployment and configuration →](docs/azure-deployment.md)**
 
+<a name="nav-security"></a>
+
 ## 🔒 Security
 
 Private database networking, Azure Key Vault, workload identities with secret-level permissions, least-privilege database roles, non-root backend and migration containers, automated TLS certificate management, mandatory Trivy and npm audit security gates, and daily scheduled vulnerability scanning.
 
 **[Explore security architecture →](docs/architecture.md#4-security-and-operational-safeguards)**
+
+<a name="nav-observability"></a>
 
 ## 📈 Observability
 
@@ -127,9 +141,21 @@ Prometheus, Grafana and Alertmanager provide persistent metrics, application and
 
 **[View k6 results, autoscaling and K9s evidence →](docs/load-testing.md)**
 
+<a name="nav-deployment"></a>
+
 ## 🚀 Deployment
 
-[Docker Compose](docs/local-kubernetes.md#docker-compose-quick-start) · [Local Kubernetes (Kind)](docs/local-kubernetes.md) · [Azure Kubernetes Service](docs/azure-deployment.md)
+The project supports three deployment environments, covering local container development, Kubernetes validation, and cloud-based GitOps delivery.
+
+| Environment | Purpose |
+| --- | --- |
+| [Docker Compose](docs/local-kubernetes.md#docker-compose-quick-start) | Local development and container integration |
+| [Local Kubernetes (Kind)](docs/local-kubernetes.md) | Kubernetes deployment and autoscaling validation |
+| [Azure Kubernetes Service](docs/azure-deployment.md) | Cloud infrastructure and GitOps-based deployment |
+
+The linked guides cover environment configuration, prerequisites, and deployment validation.
+
+<a name="nav-documentation"></a>
 
 ## 📚 Documentation
 
