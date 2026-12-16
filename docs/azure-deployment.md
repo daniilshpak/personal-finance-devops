@@ -123,7 +123,7 @@ AKS uses Azure Container Networking Interface (CNI) Overlay.
 
 PostgreSQL runs in a dedicated delegated subnet with public network access disabled. A Private DNS Zone linked to the VNet enables private hostname resolution.
 
-### Database Connectivity
+### Private DNS Resolution
 
 ```text
 Backend Pod
@@ -245,7 +245,7 @@ az keyvault secret set \
 unset BACKEND_PASSWORD MIGRATION_PASSWORD
 ```
 
-### Secret Delivery
+### Application Secret Delivery
 
 ```text
 Azure Key Vault

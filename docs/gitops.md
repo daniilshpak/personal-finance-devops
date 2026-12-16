@@ -59,6 +59,8 @@ Component-specific change detection eliminates unnecessary builds, scans, image 
 | Documentation | Skip | Skip | Skip |
 | Infrastructure | Skip | Skip | Skip |
 
+Build decisions also account for undelivered application changes.
+
 Backend and migration images share the server source directory and Dockerfile, so they are rebuilt together.
 
 ### Change Detection

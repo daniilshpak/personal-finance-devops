@@ -18,6 +18,14 @@ cp .env.example .env
 docker compose up --build -d
 ```
 
+Check the container status:
+
+```bash
+docker compose ps
+```
+
+Open `http://localhost:8080` in a browser.
+
 ## Environment Overview
 
 | Component | Configuration |
@@ -191,7 +199,7 @@ kind delete cluster --name finance-local
 | --- | --- | --- |
 | Kubernetes | Kind | AKS |
 | Container images | Local builds | GHCR |
-| Deployment | Helm | Argo CD |
+| Deployment | Helm | Helm + Argo CD |
 | Database | PostgreSQL StatefulSet | Azure PostgreSQL Flexible Server |
 | Secret management | Kubernetes Secrets | Azure Key Vault |
 | Application access | HTTP and port forwarding | HTTPS and public Ingress |

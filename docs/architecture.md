@@ -70,7 +70,7 @@ flowchart TB
 | Workload Identity | Authentication to Azure resources without stored client credentials |
 | Horizontal Pod Autoscaler | Automatic backend scaling based on CPU utilization |
 
-The database is accessible through the private network without a public endpoint. Application workloads retrieve secrets through Azure Workload Identity and the Secrets Store CSI Driver.
+The database is accessible through the private network without a public endpoint. Application workloads access secrets from Azure Key Vault through the Secrets Store CSI Driver, authenticated using Azure Workload Identity.
 
 AKS uses Azure CNI Overlay, with a separate address range for Kubernetes Pods.
 
@@ -81,7 +81,7 @@ flowchart TD
     Developer["Developer"] --> PR["Pull Request"]
     PR --> CI["GitHub Actions"]
 
-    CI --> Checks["Application Tests, Security Checks and Helm Validation"]
+    CI --> Checks["Application Tests, Security Checks, Helm Validation and Required Image Builds"]
     Checks --> Merge["Merge to Main"]
     Merge --> Detect["Detect Component Changes"]
 
@@ -136,7 +136,7 @@ flowchart LR
     Prometheus -->|Scrapes metrics| PGExporter
 
     Grafana -->|Queries metrics| Prometheus
-    Prometheus -->|Firing alerts| Alertmanager
+    Prometheus -->|Alerts| Alertmanager
     Alertmanager -->|Notifications| Telegram
 
     KV -->|Telegram bot token via CSI| Alertmanager
