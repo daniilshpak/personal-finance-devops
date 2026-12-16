@@ -32,7 +32,7 @@ Infrastructure automation, containerization, Kubernetes orchestration, secure CI
 
 **[Key Results](#nav-results) · [Technology Stack](#nav-technology-stack) · [Architecture](#nav-architecture) · [CI/CD & GitOps](#nav-cicd-gitops) · [Kubernetes](#nav-kubernetes-deployment)**
 
-**[Security](#nav-security) · [Observability](#nav-observability) · [Deployment](#nav-deployment) · [Documentation](#nav-documentation)**
+**[Security](#nav-security) · [Observability](#nav-observability) · [Performance & Autoscaling](docs/load-testing.md) · [Deployment](#nav-deployment) · [Documentation](#nav-documentation)**
 
 ---
 
