@@ -42,15 +42,15 @@ Infrastructure automation, containerization, Kubernetes orchestration, secure CI
 
 | Area | Result |
 | --- | --- |
-| GitOps loop prevention | **72% shorter workflow** — 4m 20s → 1m 14s for image-tag-only updates |
-| Selective frontend builds | **70% shorter build job** — 120s → 36s |
-| Automated delivery | Automated image publication, GitOps pull requests, and Argo CD synchronization |
-| Load testing | **204,236 HTTP requests with 0% failures** across local and Azure environments |
-| Azure performance | **345.66 requests/s** with 91.91 ms p95 response time |
-| Horizontal autoscaling | **1–5 backend replicas**, including automatic scale-down |
-| Container security | **All three application images** passed HIGH and CRITICAL vulnerability checks during validation |
-| Secret isolation | **4 dedicated workload identities** with secret-level permissions |
-| Operational alerting | Verified firing and resolved notifications through Telegram |
+| [GitOps loop prevention](docs/gitops.md#gitops-loop-prevention) | **72% shorter workflow** — 4m 20s → 1m 14s for image-tag-only updates |
+| [Selective frontend builds](docs/gitops.md#docker-build-optimization) | **70% shorter build job** — 120s → 36s |
+| [Automated delivery](docs/gitops.md#8-validation-results) | Automated image publication, GitOps pull requests, and Argo CD synchronization |
+| [Load testing](docs/load-testing.md#4-performance-results) | **204,236 HTTP requests with 0% failures** across local and Azure environments |
+| [Azure performance](docs/load-testing.md#4-performance-results) | **345.66 requests/s** with 91.91 ms p95 response time |
+| [Horizontal autoscaling](docs/load-testing.md#5-autoscaling-results) | **1–5 backend replicas**, including automatic scale-down |
+| [Container security](docs/gitops.md#4-pipeline-security) | **All three application images** passed HIGH and CRITICAL vulnerability checks during validation |
+| [Secret isolation](docs/azure-deployment.md#4-secret-management) | **4 dedicated workload identities** with secret-level permissions |
+| [Operational alerting](docs/architecture.md#observability-design) | Verified firing and resolved notifications through Telegram |
 
 > CI/CD improvements were measured during separate optimization stages. Performance results reflect specific test scenarios rather than maximum system capacity.
 
