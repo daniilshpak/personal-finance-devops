@@ -103,12 +103,10 @@ flowchart TD
 
 ### Delivery Design
 
-- Pull requests are validated before merging.
-- Container images are built selectively based on component changes.
-- Security gates block vulnerable dependencies and container images.
-- Image tags are updated through automated GitOps pull requests.
-- Argo CD reconciles the cluster with the desired state stored in Git.
-- Database migrations execute before application workloads are updated.
+- **Automated validation** — pull request checks and mandatory dependency and container vulnerability scanning.
+- **Selective builds** — only affected application components are rebuilt.
+- **GitOps delivery** — automated image tag updates and continuous reconciliation through Argo CD.
+- **Ordered deployments** — database migrations complete before application workloads are updated.
 
 Documentation-only and image-tag-only changes skip image builds when no undelivered application changes exist.
 

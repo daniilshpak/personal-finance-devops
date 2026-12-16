@@ -24,6 +24,19 @@ The project focuses on **infrastructure automation, containerization, Kubernetes
   <img src="https://img.shields.io/badge/Grafana-F46800?style=for-the-badge&logo=grafana&logoColor=white" height="30" alt="Grafana">
 </p>
 
+<p>
+  <a href="#-key-results">Key Results</a> ·
+  <a href="#-architecture">Architecture</a> ·
+  <a href="#-technology-stack">Technology Stack</a> ·
+  <a href="#-cicd--gitops">CI/CD &amp; GitOps</a>
+  <br>
+  <a href="#-kubernetes-deployment">Kubernetes</a> ·
+  <a href="#-security">Security</a> ·
+  <a href="#-observability">Observability</a> ·
+  <a href="#-deployment">Deployment</a> ·
+  <a href="#-documentation">Documentation</a>
+</p>
+
 </div>
 
 ## 📊 Key Results
@@ -43,7 +56,7 @@ The project focuses on **infrastructure automation, containerization, Kubernetes
 
 ## 🎯 Project Scope
 
-My contribution is the **end-to-end DevOps implementation** of an existing open-source application: Terraform infrastructure, containerization, secure delivery, Kubernetes operations, and observability.
+My contribution is the **end-to-end DevOps implementation** of an existing open-source application, covering Azure infrastructure provisioning with Terraform, containerization, secure CI/CD, GitOps-based delivery, Kubernetes orchestration, cloud security, observability, and performance validation.
 
 ## 🏗️ Architecture
 
@@ -76,12 +89,12 @@ GitHub Actions validates changes and publishes container images. Argo CD continu
 | ☁️ Cloud Infrastructure | Microsoft Azure, AKS, Virtual Network, Private DNS, Key Vault |
 | 🏗️ Infrastructure as Code | Terraform, reusable modules, remote state |
 | 📦 Containerization | Docker, Docker Compose, multi-stage builds |
-| ☸️ Orchestration | Kubernetes, Helm, Kind |
+| ☸️ Orchestration | Kubernetes, Helm, Kind, Metrics Server |
 | ⚙️ CI/CD | GitHub Actions, GitHub Container Registry |
 | 🔄 GitOps | Argo CD |
-| 🌐 Networking and TLS | Traefik, Azure Load Balancer, cert-manager, Let's Encrypt |
-| 🗄️ Database | PostgreSQL, Azure Database for PostgreSQL Flexible Server, Prisma |
-| 🔒 Security | Trivy, npm audit, Dependabot, Azure Workload Identity |
+| 🌐 Networking and TLS | Traefik, Nginx, Azure Load Balancer, cert-manager, Let's Encrypt |
+| 🗄️ Database | PostgreSQL (Azure Flexible Server), Prisma |
+| 🔒 Security | Trivy, npm audit, Dependabot, Azure Workload Identity, Secrets Store CSI Driver |
 | 📊 Observability | Prometheus, Grafana, Alertmanager, Node Exporter, kube-state-metrics, PostgreSQL Exporter |
 | 🧪 Testing | Vitest, Playwright, k6 |
 
@@ -103,7 +116,7 @@ Helm and Argo CD manage application delivery, ordered database migrations, healt
 
 ## 🔒 Security
 
-Private database networking, Azure Key Vault, workload identities with secret-level permissions, separate database roles, non-root backend and migration containers, HTTPS, and mandatory CI security gates.
+Private database networking, Azure Key Vault, workload identities with secret-level permissions, least-privilege database roles, non-root backend and migration containers, automated TLS certificate management, mandatory Trivy and npm audit security gates, and daily scheduled vulnerability scanning.
 
 **[Explore security architecture →](docs/architecture.md#4-security-and-operational-safeguards)**
 
@@ -142,6 +155,9 @@ The cloud environment is a cost-conscious portfolio implementation, not a highly
 DevOps | Cloud Infrastructure | Automation
 
 [![GitHub](https://img.shields.io/badge/GitHub-181717?style=flat-square&logo=github&logoColor=white)](https://github.com/daniilshpak)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-0A66C2?style=flat-square&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/daniil-shpak-738154274/)
+[![Telegram](https://img.shields.io/badge/Telegram-26A5E4?style=flat-square&logo=telegram&logoColor=white)](https://t.me/daniel_kaa)
+[![Email](https://img.shields.io/badge/Email-EA4335?style=flat-square&logo=gmail&logoColor=white)](mailto:shpak.daniil06@gmail.com)
 
 Based on the original [Personal Finance App](https://github.com/Arquid/personal-finance-app).
 
