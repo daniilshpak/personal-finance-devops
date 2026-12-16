@@ -64,17 +64,17 @@ My contribution is the **end-to-end DevOps implementation** of an existing open-
 
 | Area | Technologies |
 | --- | --- |
-| ☁️ Cloud Infrastructure | Microsoft Azure, AKS, Virtual Network, Private DNS, Key Vault |
-| 🏗️ Infrastructure as Code | Terraform, reusable modules, remote state |
-| 📦 Containerization | Docker, Docker Compose, multi-stage builds |
-| ☸️ Orchestration | Kubernetes, Helm, Kind, Metrics Server |
-| ⚙️ CI/CD | GitHub Actions, GitHub Container Registry |
-| 🔄 GitOps | Argo CD |
-| 🌐 Networking and TLS | Traefik, Nginx, Azure Load Balancer, cert-manager, Let's Encrypt |
-| 🗄️ Database | PostgreSQL (Azure Flexible Server), Prisma |
-| 🔒 Security | Trivy, npm audit, Dependabot, Azure Workload Identity, Secrets Store CSI Driver |
-| 📊 Observability | Prometheus, Grafana, Alertmanager, Node Exporter, kube-state-metrics, PostgreSQL Exporter |
-| 🧪 Testing | Vitest, Playwright, k6 |
+| **Cloud Infrastructure** | Microsoft Azure, AKS, Virtual Network, Private DNS, Key Vault |
+| **Infrastructure as Code** | Terraform, reusable modules, remote state |
+| **Containerization** | Docker, Docker Compose, multi-stage builds |
+| **Orchestration** | Kubernetes, Helm, Kind, Metrics Server |
+| **CI/CD** | GitHub Actions, GitHub Container Registry |
+| **GitOps** | Argo CD |
+| **Networking and TLS** | Traefik, Nginx, Azure Load Balancer, cert-manager, Let's Encrypt |
+| **Database** | PostgreSQL (Azure Flexible Server), Prisma |
+| **Security** | Trivy, npm audit, Dependabot, Azure Workload Identity, Secrets Store CSI Driver |
+| **Observability** | Prometheus, Grafana, Alertmanager, Node Exporter, kube-state-metrics, PostgreSQL Exporter |
+| **Testing** | Vitest, Playwright, k6 |
 
 <a name="nav-architecture"></a>
 
