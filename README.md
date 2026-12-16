@@ -43,13 +43,7 @@ The project focuses on **infrastructure automation, containerization, Kubernetes
 
 ## 🎯 Project Scope
 
-My contribution focuses on the **end-to-end DevOps implementation** of an existing open-source application, rather than its business functionality.
-
-- **Infrastructure automation** — Azure resource provisioning and Kubernetes deployments.
-- **Continuous delivery** — secure CI/CD and GitOps-based application delivery.
-- **Cloud security** — private networking, workload identities, and centralized secret management.
-- **Observability and reliability** — monitoring, alerting, and operational safeguards.
-- **Practical validation** — performance testing, autoscaling, and infrastructure behavior.
+My contribution is the **end-to-end DevOps implementation** of an existing open-source application: Terraform infrastructure, containerization, secure delivery, Kubernetes operations, and observability.
 
 ## 🏗️ Architecture
 
@@ -73,9 +67,7 @@ GitHub Actions validates changes and publishes container images. Argo CD continu
   <img alt="Personal Finance CI/CD and GitOps" src="docs/images/cicd-gitops-light.png" width="100%">
 </p>
 
-Both diagrams provide a high-level overview of the system.
-
-📖 [Architecture Documentation](docs/architecture.md) — detailed infrastructure, networking, workload identities, database migrations, monitoring, and delivery flows.
+**[Explore architecture and security →](docs/architecture.md)**
 
 ## 🛠️ Technology Stack
 
@@ -93,93 +85,41 @@ Both diagrams provide a high-level overview of the system.
 | 📊 Observability | Prometheus, Grafana, Alertmanager, Node Exporter, kube-state-metrics, PostgreSQL Exporter |
 | 🧪 Testing | Vitest, Playwright, k6 |
 
-## ⚙️ CI/CD and GitOps
+## ⚙️ CI/CD & GitOps
 
-GitHub Actions automates application validation, container image publication, and GitOps-based delivery through Argo CD.
+GitHub Actions automates tests, selective image builds, vulnerability scanning, and GitOps pull requests. Argo CD reconciles the desired state in Git with the cluster.
 
-- **Selective builds** — component-specific change detection prevents unnecessary container builds.
-- **Automated validation** — application tests, Helm validation, and vulnerability scanning.
-- **GitOps delivery** — commit-specific image tags and automated pull requests.
-- **Pipeline optimization** — concurrency control and GitOps loop prevention.
-- **Ordered deployments** — database migrations coordinated through Argo CD sync waves.
-- **Continuous reconciliation** — automated synchronization, self-healing, and resource pruning where enabled.
+![Successful GitHub Actions workflow](docs/images/github-actions-pipeline.png)
 
-Unchanged components retain their existing image versions, avoiding unnecessary builds and deployments.
+**[Explore CI/CD, security gates and pipeline optimization →](docs/gitops.md)**
 
-📖 [GitOps and CI/CD](docs/gitops.md) — workflow details, security gates, optimization results, and rollback limitations.
+## ☸️ Kubernetes Deployment
+
+Helm and Argo CD manage application delivery, ordered database migrations, health probes, self-healing, and pruning where enabled.
+
+![Argo CD application synchronization and resource health](docs/images/argocd-application.png)
+
+**[Explore Azure deployment and configuration →](docs/azure-deployment.md)**
 
 ## 🔒 Security
 
-- **Vulnerability management** — mandatory dependency and container vulnerability checks, daily scheduled image scanning, and remediation of vulnerable dependencies inherited from the original application.
-- **Container hardening** — non-root backend and migration containers.
-- **Private networking** — PostgreSQL connectivity without a public database endpoint.
-- **Secret management** — Azure Key Vault integration through the Secrets Store CSI Driver.
-- **Least-privilege access** — dedicated workload identities with secret-level permissions and separate database roles for application operations and schema migrations.
-- **Encrypted traffic** — HTTPS termination with automated certificate management.
-- **Repository protection** — branch protection and mandatory pull request validation.
+Private database networking, Azure Key Vault, workload identities with secret-level permissions, separate database roles, non-root backend and migration containers, HTTPS, and mandatory CI security gates.
 
-## 📈 Monitoring and Reliability
+**[Explore security architecture →](docs/architecture.md#4-security-and-operational-safeguards)**
 
-- **Metrics collection** — Prometheus with persistent storage and seven-day retention.
-- **Visualization** — Grafana dashboards for application, database, and infrastructure monitoring.
-- **Alerting** — Alertmanager integration with Telegram notifications.
-- **Application health** — Kubernetes startup, readiness, and liveness probes, plus database readiness checks before migration execution.
-- **Autoscaling** — Horizontal Pod Autoscaler with automatic backend scaling.
-- **Database protection** — managed PostgreSQL backups with seven-day retention.
+## 📈 Observability
 
-Load testing validated backend performance and automatic scaling in both local Kubernetes and Azure environments.
+Prometheus, Grafana and Alertmanager provide persistent metrics, application and infrastructure monitoring, and Telegram notifications. Load testing validated backend performance and horizontal autoscaling.
 
-📖 [Load Testing and Autoscaling](docs/load-testing.md) — test scenarios, performance results, scaling behavior, and limitations.
+![Grafana application monitoring during Azure testing](docs/images/grafana-dashboard.png)
+
+**[Explore monitoring and Telegram alerts →](docs/architecture.md#3-monitoring-and-alerting-architecture)**
+
+**[View k6 results, autoscaling and K9s evidence →](docs/load-testing.md)**
 
 ## 🚀 Deployment
 
-The project supports three deployment environments:
-
-| Environment | Purpose |
-| --- | --- |
-| Docker Compose | Local development and container integration |
-| Kind | Local Kubernetes validation |
-| Azure Kubernetes Service | Cloud infrastructure and GitOps deployment |
-
-### Docker Compose
-
-**1. Create the local environment configuration:**
-
-```bash
-cp .env.example .env
-```
-
-**2. Configure the required environment variables in `.env`, then start the application:**
-
-```bash
-docker compose up --build -d
-```
-
-### Kubernetes and Azure
-
-- [**Local Kubernetes Deployment Guide**](docs/local-kubernetes.md) — local cluster setup and application validation.
-- [**Azure Deployment Guide**](docs/azure-deployment.md) — infrastructure provisioning and cloud deployment.
-
-> Azure deployment requires environment-specific configuration, initial GitOps bootstrapping, and monitoring setup.
-
-## 📂 Repository Structure
-
-```text
-.
-├── .github/
-│   └── workflows/          # CI/CD and security scanning
-├── client/                 # Frontend application
-├── server/                 # Backend and database migrations
-├── helm/                   # Application and infrastructure configuration
-├── infrastructure/
-│   ├── argocd/             # GitOps applications
-│   ├── azure/              # Certificate resources
-│   └── terraform/          # Azure infrastructure as code
-├── tests/
-│   └── load/               # k6 load testing
-├── docs/                   # Technical documentation
-└── compose.yaml            # Local container deployment
-```
+[Docker Compose](docs/local-kubernetes.md#docker-compose-quick-start) · [Local Kubernetes (Kind)](docs/local-kubernetes.md) · [Azure Kubernetes Service](docs/azure-deployment.md)
 
 ## 📚 Documentation
 
@@ -193,18 +133,7 @@ docker compose up --build -d
 | [Troubleshooting](docs/troubleshooting.md) | Technical issues, investigations, and verified resolutions |
 | [Alertmanager Configuration Example](docs/examples/alertmanager-config.yaml) | Telegram notification configuration template |
 
-The Alertmanager configuration example requires a valid Telegram chat ID before use.
-
-## Infrastructure Trade-offs
-
-The Azure environment is designed as a **cost-conscious portfolio implementation using production-oriented practices.**
-
-- **Cluster availability** — single-node AKS configuration rather than a highly available cluster.
-- **Database availability** — burstable PostgreSQL instance without high availability.
-- **Disaster recovery** — managed database backups are configured, but full Point-in-Time Recovery (PITR) validation remains incomplete due to Azure resource limitations.
-- **Rollback validation** — Git-based rollback was validated before CI/CD optimization and requires revalidation with the optimized pipeline.
-- **Scheduled security scanning** — validated through manual execution; automatic scheduled execution has not been independently validated.
-- **Performance testing** — validates selected workloads rather than maximum production capacity.
+The cloud environment is a cost-conscious portfolio implementation, not a highly available production system. See [infrastructure trade-offs](docs/azure-deployment.md#7-infrastructure-trade-offs), [delivery limitations](docs/gitops.md#9-design-trade-offs), and [test limitations](docs/load-testing.md#8-test-limitations).
 
 ## 👤 Author & Attribution
 

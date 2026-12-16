@@ -2,6 +2,22 @@
 
 The application can be deployed locally using Kind and Helm without requiring an Azure subscription or cloud resources.
 
+## Docker Compose Quick Start
+
+For local container integration without Kubernetes, run the following from the repository root.
+
+**1. Create the local environment configuration:**
+
+```bash
+cp .env.example .env
+```
+
+**2. Configure the required environment variables in `.env`, then start the application:**
+
+```bash
+docker compose up --build -d
+```
+
 ## Environment Overview
 
 | Component | Configuration |

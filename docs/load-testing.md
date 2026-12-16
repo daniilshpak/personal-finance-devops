@@ -71,6 +71,10 @@ Configuration: [backend-hpa.yaml](../helm/finance/templates/backend-hpa.yaml).
 - Maintained an Azure p95 response time below 100 ms.
 - Passed all configured performance thresholds.
 
+![Azure k6 load test results](images/k6-azure-load-test.png)
+
+*Recorded Azure load test: 82,970 requests, zero failures, and 91.91 ms p95 latency.*
+
 ## 5. Autoscaling Results
 
 | Environment | Scale-up | Scale-down |
@@ -85,6 +89,14 @@ Additional validation:
 - Kubernetes Events confirmed scaling operations in the local environment.
 - All five backend Pods reached the Running state in Azure.
 - No container restarts were observed during Azure testing.
+
+![Horizontal Pod Autoscaler output](images/hpa-scaling.png)
+
+*Recorded Azure HPA output during load testing and recovery.*
+
+![K9s backend workloads](images/k9s-scaled-workloads.png)
+
+*Five backend Pods running during Azure load testing.*
 
 ## 6. Monitoring
 

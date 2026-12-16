@@ -160,6 +160,26 @@ flowchart LR
 
 Prometheus retains metrics for seven days using persistent storage. Monitoring covers application performance, Kubernetes workloads, node resources, and database health.
 
+<p align="center">
+  <img src="images/telegram-alerts.png" alt="Alertmanager Telegram firing and resolved notifications" width="450">
+</p>
+
+<p align="center"><em>Controlled integration test demonstrating firing and resolved notifications.</em></p>
+
+See the [Alertmanager configuration example](examples/alertmanager-config.yaml). A valid Telegram chat ID is required before use.
+
+## 4. Security and Operational Safeguards
+
+- **Vulnerability management** — mandatory dependency and container vulnerability checks, daily scheduled image scanning, and remediation of vulnerable dependencies inherited from the original application.
+- **Container hardening** — non-root backend and migration containers.
+- **Private networking** — PostgreSQL connectivity without a public database endpoint.
+- **Secret management** — Azure Key Vault integration through the Secrets Store CSI Driver.
+- **Least-privilege access** — dedicated workload identities with secret-level permissions and separate database roles for application operations and schema migrations.
+- **Encrypted traffic** — HTTPS termination with automated certificate management.
+- **Repository protection** — branch protection and mandatory pull request validation.
+
+Application health is checked through startup, readiness and liveness probes. Database readiness is checked before migrations. Managed PostgreSQL backups retain data for seven days. See [Azure deployment](azure-deployment.md#7-infrastructure-trade-offs) for recovery limitations and [GitOps](gitops.md#4-pipeline-security) for pipeline controls.
+
 ## Related Documentation
 
 - [Azure Deployment](azure-deployment.md)
