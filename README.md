@@ -100,9 +100,7 @@ GitHub Actions automates testing, selective container builds, security checks, a
   <img alt="Personal Finance CI/CD and GitOps" src="docs/images/cicd-gitops-light.png" width="100%">
 </p>
 
-> **Explore further**
->
-> **[Explore Architecture & Security →](docs/architecture.md)**
+↳ **[Explore the architecture & design decisions](docs/architecture.md)**
 
 <a name="nav-cicd-gitops"></a>
 
@@ -112,9 +110,7 @@ The CI/CD pipeline uses component-based change detection, mandatory security gat
 
 ![Successful GitHub Actions workflow](docs/images/github-actions-pipeline.png)
 
-> **Explore further**
->
-> **[Explore CI/CD & GitOps →](docs/gitops.md)**
+↳ **[Discover how the delivery pipeline works](docs/gitops.md)**
 
 <a name="nav-kubernetes-deployment"></a>
 
@@ -124,9 +120,7 @@ Helm and Argo CD manage application delivery, ordered database migrations, healt
 
 ![Argo CD application synchronization and resource health](docs/images/argocd-application.png)
 
-> **Explore further**
->
-> **[Explore Azure Deployment →](docs/azure-deployment.md)**
+↳ **[Explore the Azure deployment](docs/azure-deployment.md)**
 
 <a name="nav-security"></a>
 
@@ -144,9 +138,7 @@ Security is integrated across infrastructure, application delivery, and runtime 
 | **Encrypted Traffic** | HTTPS and automated TLS certificate management |
 | **Repository Protection** | Branch protection and mandatory pull request checks |
 
-> **Explore further**
->
-> **[Explore Security Architecture →](docs/architecture.md#4-security-and-operational-safeguards)**
+↳ **[See how infrastructure and workloads are secured](docs/architecture.md#4-security-and-operational-safeguards)**
 
 <a name="nav-observability"></a>
 
@@ -156,9 +148,9 @@ Prometheus collects and stores application and infrastructure metrics, Grafana p
 
 ![Grafana application monitoring during Azure testing](docs/images/grafana-dashboard.png)
 
-> **Explore further**
->
-> **[Explore Monitoring & Alerting →](docs/architecture.md#3-monitoring-and-alerting-architecture)** · **[View Load Testing & Autoscaling Results →](docs/load-testing.md)**
+↳ **[Explore monitoring & Telegram alerting](docs/architecture.md#3-monitoring-and-alerting-architecture)**
+
+↳ **[View performance benchmarks & autoscaling results](docs/load-testing.md)**
 
 <a name="nav-deployment"></a>
 
