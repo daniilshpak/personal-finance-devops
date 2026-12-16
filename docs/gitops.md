@@ -84,10 +84,10 @@ Comparing source commits instead of only the latest push prevents undelivered ap
 
 | Scenario | Before | After | Reduction |
 | --- | ---: | ---: | ---: |
-| Full build | 120s | 105s | 12.5% |
-| Frontend-only | 120s | [36s](https://github.com/daniilshpak/personal-finance-devops/actions/runs/48846994818/job/150202769636) | 70.0% |
-| Backend-only | 120s | 97s | 19.2% |
-| Documentation-only | 120s | Skipped | 100% |
+| Full build | [120s](https://github.com/daniilshpak/personal-finance-devops/actions/runs/48827235437/job/150132735632) | [105s](https://github.com/daniilshpak/personal-finance-devops/actions/runs/48844171643/job/150192759164) | 12.5% |
+| Frontend-only | [120s](https://github.com/daniilshpak/personal-finance-devops/actions/runs/48827235437/job/150132735632) | [36s](https://github.com/daniilshpak/personal-finance-devops/actions/runs/48846994818/job/150202769636) | 70.0% |
+| Backend-only | [120s](https://github.com/daniilshpak/personal-finance-devops/actions/runs/48827235437/job/150132735632) | [97s](https://github.com/daniilshpak/personal-finance-devops/actions/runs/48847747621/job/150205689301) | 19.2% |
+| Documentation-only | [120s](https://github.com/daniilshpak/personal-finance-devops/actions/runs/48827235437/job/150132735632) | [Skipped](https://github.com/daniilshpak/personal-finance-devops/actions/runs/48848566497/job/150208297497) | 100% |
 
 **Key achievement:** Reduced observed frontend-only Docker build time by 70% while preserving application tests and security validation.
 
@@ -210,14 +210,14 @@ The optimized pipeline may detect newer application source code and trigger anot
 | Scenario | Result |
 | --- | --- |
 | Automated image publication and GitOps delivery | [Passed](https://github.com/daniilshpak/personal-finance-devops/actions/runs/48204766735) |
-| Automatic GitOps pull request merge | Passed |
-| CI/CD loop prevention | Passed |
+| Automatic GitOps pull request merge | [Passed](https://github.com/daniilshpak/personal-finance-devops/pull/33) |
+| CI/CD loop prevention | [Passed](https://github.com/daniilshpak/personal-finance-devops/actions/runs/48205920146) |
 | Self-healing and resource pruning | Passed |
-| Git-based rollback before CI optimization | Passed |
-| Infrastructure migration to Argo CD | Passed |
+| Git-based rollback before CI optimization | [Passed](https://github.com/daniilshpak/personal-finance-devops/pull/34) ([Restoration](https://github.com/daniilshpak/personal-finance-devops/pull/35)) |
+| Infrastructure migration to Argo CD | [Passed](https://github.com/daniilshpak/personal-finance-devops/pull/45) |
 | Public IP and TLS certificate preservation | Passed |
-| Selective container builds | Passed |
-| Documentation-only build prevention | Passed |
+| Selective container builds | Passed ([Frontend](https://github.com/daniilshpak/personal-finance-devops/pull/48), [Backend](https://github.com/daniilshpak/personal-finance-devops/pull/49)) |
+| Documentation-only build prevention | [Passed](https://github.com/daniilshpak/personal-finance-devops/actions/runs/48848566497) |
 | Manual execution of the security scanning workflow | [Passed](https://github.com/daniilshpak/personal-finance-devops/actions/runs/48846202753) |
 | Automatic scheduled security scanning | [Passed](https://github.com/daniilshpak/personal-finance-devops/actions/runs/49434302737) |
 
