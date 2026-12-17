@@ -3,7 +3,6 @@
 The Personal Finance application runs on Azure Kubernetes Service (AKS), with infrastructure provisioned through Terraform, application delivery managed through GitOps, and centralized monitoring and alerting.
 
 ## 1. Infrastructure Architecture
-
 ```mermaid
 flowchart TB
     User["User"]
@@ -75,30 +74,49 @@ The database is accessible through the private network without a public endpoint
 AKS uses Azure CNI Overlay, with a separate address range for Kubernetes Pods.
 
 ## 2. CI/CD and GitOps Architecture
-
 ```mermaid
 flowchart TD
-    Developer["Developer"] --> PR["Pull Request"]
-    PR --> CI["GitHub Actions"]
+    A["Developer"] --> B["Pull Request"]
 
-    CI --> Checks["Application Tests, Security Checks, Helm Validation and Required Image Builds"]
-    Checks --> Merge["Merge to Main"]
-    Merge --> Detect["Detect Component Changes"]
+    subgraph CI["1. PR Validation"]
+        C["Change Detection & Validation"]
+        D["Build & Trivy Scan if Required"]
+        C --> D
+    end
 
-    Detect -->|Affected components| Build["Build Required Docker Images"]
-    Detect -->|No affected components| Skip["Skip Image Builds"]
+    B --> C
+    D -->|Checks passed| E["Merge to Main"]
 
-    Build --> Trivy["Trivy Vulnerability Scan"]
-    Trivy -->|Passed| GHCR["GitHub Container Registry"]
-    GHCR --> Update["Update Helm Image Tags"]
-    Update --> GitOpsPR["Automated GitOps Pull Request"]
-    GitOpsPR -->|Required checks pass| Git["Main Branch"]
+    subgraph BUILD["2. Main Pipeline"]
+        F["Change Detection & Validation"]
+        G{"Build Required?"}
+        H["Selective Builds & Trivy Scan"]
+        F --> G
+        G -->|Yes| H
+        G -->|No| I["Skip Image Builds"]
+    end
 
-    Merge --> Git
-    Git --> ArgoCD["Argo CD"]
-    ArgoCD --> Helm["Render Helm Charts"]
-    Helm --> AKS["Synchronize Kubernetes Resources"]
-    AKS -->|Pull container images| GHCR
+    E --> F
+    H -->|Publish images| J["GHCR"]
+
+    subgraph GITOPS["3. GitOps Delivery"]
+        K["Update Helm Image Tags"]
+        L["Automated PR, Checks & Merge"]
+        K --> L
+    end
+
+    H -->|After publication| K
+    L -.->|GitOps-only update| F
+
+    subgraph CD["4. Continuous Delivery"]
+        M["Argo CD"]
+        N["AKS Workloads"]
+        M -->|Render & synchronize| N
+    end
+
+    E --> M
+    L --> M
+    N -.->|Pull images| J
 ```
 
 ### Delivery Design
@@ -113,7 +131,6 @@ Documentation-only and image-tag-only changes skip image builds when no undelive
 See [GitOps and CI/CD](gitops.md) for implementation details and pipeline optimization results.
 
 ## 3. Monitoring and Alerting Architecture
-
 ```mermaid
 flowchart LR
     Backend["Backend Metrics"]
