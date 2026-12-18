@@ -17,7 +17,7 @@ RUN npm run build
 # Runtime stage
 FROM nginx:stable-alpine AS runtime
 
-# Apply available OS security patches during image builds.
+# Apply available OS security patches, including BusyBox updates.
 RUN apk upgrade --no-cache
 
 COPY --from=builder /app/dist/ /usr/share/nginx/html/
