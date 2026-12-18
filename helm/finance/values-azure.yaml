@@ -17,7 +17,7 @@ backend:
 frontend:
   image:
     repository: ghcr.io/daniilshpak/finance-frontend
-    tag: 8df3e175f8f6f638f799edf43ec67930fd1cf1e3
+    tag: 21d245953e0493c236038bed61619bd9730854c4
     pullPolicy: IfNotPresent
 migration:
   image:
