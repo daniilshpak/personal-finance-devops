@@ -12,7 +12,7 @@ keyVault:
 backend:
   image:
     repository: ghcr.io/daniilshpak/finance-backend
-    tag: ecfe0655f44ffb80895adcd31f920167cf2c7a72
+    tag: f5a88bb1d1913caef44fa7dffc5438434cf878c9
     pullPolicy: IfNotPresent
 frontend:
   image:
@@ -22,7 +22,7 @@ frontend:
 migration:
   image:
     repository: ghcr.io/daniilshpak/finance-migration
-    tag: ecfe0655f44ffb80895adcd31f920167cf2c7a72
+    tag: f5a88bb1d1913caef44fa7dffc5438434cf878c9
     pullPolicy: IfNotPresent
   waitForDatabase:
     host: finance-production-postgresql.postgres.database.azure.com
