@@ -26,13 +26,15 @@ Infrastructure automation, containerization, Kubernetes orchestration, secure CI
 
 </div>
 
----
+## 🎯 Project Scope
+
+I designed and implemented the end-to-end DevOps infrastructure for an existing open-source personal finance application on Microsoft Azure. My work covered infrastructure automation, secure application delivery, observability, and performance optimization.
 
 ### 🧭 Quick Navigation
 
-**[Key Results](#nav-results) · [Technology Stack](#nav-technology-stack) · [Architecture](#nav-architecture) · [CI/CD & GitOps](#nav-cicd-gitops) · [Kubernetes](#nav-kubernetes-deployment)**
+**[Key Results](#nav-results) · [Architecture](#nav-architecture) · [Technology Stack](#nav-technology-stack) · [CI/CD & GitOps](#nav-cicd-gitops) · [Kubernetes](#nav-kubernetes-deployment)**
 
-**[Security](#nav-security) · [Observability](#nav-observability) · [Performance & Autoscaling](docs/load-testing.md) · [Deployment](#nav-deployment) · [Documentation](#nav-documentation)**
+**[Security](#nav-security) · [Observability](#nav-observability) · [Performance](docs/load-testing.md) · [Deployment](#nav-deployment) · [Troubleshooting](docs/troubleshooting.md) · [Documentation](#nav-documentation)**
 
 ---
 
@@ -45,36 +47,12 @@ Infrastructure automation, containerization, Kubernetes orchestration, secure CI
 | [GitOps loop prevention](docs/gitops.md#gitops-loop-prevention) | **72% shorter workflow** — 4m 20s → 1m 14s for image-tag-only updates |
 | [Selective frontend builds](docs/gitops.md#docker-build-optimization) | **70% shorter build job** — 120s → 36s |
 | [Automated delivery](docs/gitops.md#8-validation-results) | Automated image publication, GitOps pull requests, and Argo CD synchronization |
-| [Load testing](docs/load-testing.md#4-performance-results) | **204,236 HTTP requests with 0% failures** across local and Azure environments |
-| [Azure performance](docs/load-testing.md#4-performance-results) | **345.66 requests/s** with 91.91 ms p95 response time |
+| [Azure performance](docs/load-testing.md#4-performance-results) | **82,970 requests with zero HTTP failures** — 345.66 requests/s and 91.91 ms p95 latency |
 | [Horizontal autoscaling](docs/load-testing.md#5-autoscaling-results) | **1–5 backend replicas**, including automatic scale-down |
-| [Container security](docs/gitops.md#4-pipeline-security) | **All three application images** passed HIGH and CRITICAL vulnerability checks during validation |
-| [Secret isolation](docs/azure-deployment.md#4-secret-management) | **4 dedicated workload identities** with secret-level permissions |
+| [Security](docs/gitops.md#4-pipeline-security) | **All three application images** passed HIGH and CRITICAL vulnerability checks during validation. [Four dedicated workload identities](docs/azure-deployment.md#4-secret-management) enforce secret-level access. |
 | [Operational alerting](docs/architecture.md#observability-design) | Verified firing and resolved notifications through Telegram |
 
-> CI/CD improvements were measured during separate optimization stages. Performance results reflect specific test scenarios rather than maximum system capacity.
-
-## 🎯 Project Scope
-
-My contribution is the **end-to-end DevOps implementation** of an existing open-source application, covering Azure infrastructure provisioning with Terraform, containerization, secure CI/CD, GitOps-based delivery, Kubernetes orchestration, cloud security, observability, and performance validation.
-
-<a name="nav-technology-stack"></a>
-
-## 🛠️ Technology Stack
-
-| Area | Technologies |
-| --- | --- |
-| **Cloud Infrastructure** | Microsoft Azure, AKS, Virtual Network, Private DNS, Key Vault |
-| **Infrastructure as Code** | Terraform, reusable modules, remote state |
-| **Containerization** | Docker, Docker Compose, multi-stage builds |
-| **Orchestration** | Kubernetes, Helm, Kind, Metrics Server |
-| **CI/CD** | GitHub Actions, GitHub Container Registry |
-| **GitOps** | Argo CD |
-| **Networking and TLS** | Traefik, Nginx, Azure Load Balancer, cert-manager, Let's Encrypt |
-| **Database** | PostgreSQL (Azure Flexible Server), Prisma |
-| **Security** | Trivy, npm audit, Dependabot, Azure Workload Identity, Secrets Store CSI Driver |
-| **Observability** | Prometheus, Grafana, Alertmanager, Node Exporter, kube-state-metrics, PostgreSQL Exporter |
-| **Testing** | Vitest, Playwright, k6 |
+> CI/CD improvements were measured during separate optimization stages. Performance results reflect a four-minute Azure load test against a single read-only endpoint rather than maximum system capacity.
 
 <a name="nav-architecture"></a>
 
@@ -102,6 +80,24 @@ GitHub Actions automates testing, selective container builds, security checks, a
 
 ↳ **[Explore the architecture & design decisions](docs/architecture.md)**
 
+<a name="nav-technology-stack"></a>
+
+## 🛠️ Technology Stack
+
+| Area | Technologies |
+| --- | --- |
+| **Cloud Infrastructure** | Microsoft Azure, AKS, Virtual Network, Private DNS, Key Vault |
+| **Infrastructure as Code** | Terraform, reusable modules, remote state |
+| **Containerization** | Docker, Docker Compose, multi-stage builds |
+| **Orchestration** | Kubernetes, Helm, Kind, Metrics Server |
+| **CI/CD** | GitHub Actions, GitHub Container Registry |
+| **GitOps** | Argo CD |
+| **Networking and TLS** | Traefik, Nginx, Azure Load Balancer, cert-manager, Let's Encrypt |
+| **Database** | PostgreSQL (Azure Flexible Server), Prisma |
+| **Security** | Trivy, npm audit, Dependabot, Azure Workload Identity, Secrets Store CSI Driver |
+| **Observability** | Prometheus, Grafana, Alertmanager, Node Exporter, kube-state-metrics, PostgreSQL Exporter |
+| **Testing** | Vitest, Playwright, k6 |
+
 <a name="nav-cicd-gitops"></a>
 
 ## ⚙️ CI/CD & GitOps
@@ -118,7 +114,7 @@ After merging application changes into main, the delivery process requires no ma
 
 ## ☸️ Kubernetes Deployment
 
-Helm and Argo CD manage application delivery, ordered database migrations, health probes, self-healing, and pruning where enabled.
+Argo CD sync waves ensure database migrations complete before application rollout. Kubernetes manages rolling updates, startup, readiness and liveness probes, and CPU-based horizontal autoscaling.
 
 ![Argo CD application synchronization and resource health](docs/images/argocd-application.png)
 
@@ -156,7 +152,7 @@ Prometheus collects and stores application and infrastructure metrics, Grafana p
 
 <a name="nav-deployment"></a>
 
-## 🚀 Deployment
+## 🚀 Deployment Options
 
 The project supports three deployment environments, covering local container development, Kubernetes validation, and cloud-based GitOps delivery.
 
@@ -165,6 +161,25 @@ The project supports three deployment environments, covering local container dev
 | [Docker Compose](docs/local-kubernetes.md#docker-compose-quick-start) | Local development and container integration |
 | [Local Kubernetes (Kind)](docs/local-kubernetes.md) | Kubernetes deployment and autoscaling validation |
 | [Azure Kubernetes Service](docs/azure-deployment.md) | Cloud infrastructure and GitOps-based deployment |
+
+<details>
+<summary><strong>Quick Start with Docker Compose</strong></summary>
+
+Run the following command from the repository root:
+
+```bash
+cp .env.example .env
+```
+
+Configure the required environment variables in `.env`, then start the application:
+
+```bash
+docker compose up --build -d
+```
+
+Open [http://localhost:8080](http://localhost:8080).
+
+</details>
 
 <a name="nav-documentation"></a>
 
