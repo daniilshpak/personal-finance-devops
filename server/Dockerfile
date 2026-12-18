@@ -22,6 +22,7 @@ RUN npm ci --omit=dev && npm cache clean --force
 COPY prisma/schema.prisma ./prisma/
 COPY prisma/migrations/ ./prisma/migrations/
 
+# Apply available OS security patches and remove unused npm tooling.
 RUN apk upgrade --no-cache && \
     rm -rf /usr/local/lib/node_modules/npm \
            /usr/local/bin/npm \
@@ -41,6 +42,7 @@ RUN npm prune --omit=dev
 # Runtime stage
 FROM node:22-alpine AS runtime
 
+# Apply available OS security patches and remove unused npm tooling.
 RUN apk upgrade --no-cache && \
     rm -rf /usr/local/lib/node_modules/npm \
            /usr/local/bin/npm \
