@@ -108,7 +108,7 @@ GitHub Actions automates testing, selective container builds, security checks, a
 
 ## ⚙️ CI/CD & GitOps
 
-The CI/CD pipeline uses component-based change detection, mandatory security gates, and automated GitOps pull requests. Selective builds and loop prevention reduce unnecessary image builds while preserving application testing and deployment validation.
+The CI/CD pipeline uses component-based change detection, mandatory security gates, and automated GitOps pull requests. Selective builds and loop prevention reduce unnecessary image builds while preserving application testing, Helm validation, and Terraform validation. A dedicated rollback mode prevents automatic image updates during recovery.
 
 After merging application changes into main, the delivery process requires no manual image publication, Helm updates, or Kubernetes deployments.
 

@@ -34,13 +34,15 @@ Argo CD Synchronization
 Azure Kubernetes Service
 ```
 
-- Frontend and backend tests, Playwright end-to-end (E2E) tests, and Helm validation run for all changes.
+- Frontend and backend tests, Playwright end-to-end (E2E) tests, Helm validation, and Terraform validation run for all changes.
 - Only affected container images are built and scanned.
 - Images are published to GitHub Container Registry (GHCR) after merging into `main`.
 - Images are tagged with their source Git commit SHA.
 - Image tags are updated automatically using `yq`.
 - Automated GitOps pull requests are merged after required checks pass.
 - Argo CD reconciles the desired state with the cluster.
+
+Terraform validation checks formatting recursively and runs `terraform init -backend=false` and `terraform validate` for both the `bootstrap` and `azure` configurations without accessing remote state or provisioning resources.
 
 Pipeline configuration: [ci.yml](../.github/workflows/ci.yml).
 
@@ -111,7 +113,7 @@ Measurements represent individual workflow executions rather than averaged bench
 | Dependency scanning | npm audit |
 | Container vulnerability scanning | Trivy |
 | Vulnerability gate | HIGH and CRITICAL vulnerabilities block image publication |
-| Branch protection | Required CI checks |
+| Branch protection | Required application tests, change detection, Docker build, Helm validation, and Terraform validation |
 | Automation credentials | Repository-scoped token stored in GitHub Actions Secrets |
 | Runtime secrets | Azure Key Vault and Workload Identity |
 
@@ -192,18 +194,21 @@ Migration Job names include a hash of the migration image tag, allowing a new Jo
 
 ## 7. Rollback
 
-Git-based image rollback was validated before introducing selective builds.
+A dedicated rollback mode prevents automatic image builds and GitOps image tag updates on `main`.
 
-The original procedure was:
+Rollback procedure:
 
-1. Revert the relevant image tag update.
-2. Merge the rollback pull request.
-3. Allow Argo CD to synchronize the previous image versions.
-4. Verify application health.
+1. Ensure no active image builds or pending automated GitOps pull requests remain.
+2. Set `rollback.enabled: true` in `helm/finance/values-azure.yaml` and restore the required image tags.
+3. Merge the rollback pull request.
+4. Allow Argo CD to synchronize the selected image versions and verify application health.
+5. Set `rollback.enabled: false` when ready to resume automated delivery.
+
+Application tests and configuration validation remain active during rollback mode.
 
 Database schema rollback is not performed automatically.
 
-The optimized pipeline may detect newer application source code and trigger another build after a rollback. Rollback behavior therefore requires revalidation.
+Rollback mode activation and normal delivery restoration were validated in CI. End-to-end Kubernetes rollback after CI optimization remains unverified.
 
 ## 8. Validation Results
 
@@ -211,6 +216,9 @@ The optimized pipeline may detect newer application source code and trigger anot
 | --- | --- |
 | Automated image publication and GitOps delivery | [Passed](https://github.com/daniilshpak/personal-finance-devops/actions/runs/48204766735) |
 | Automatic GitOps pull request merge | [Passed](https://github.com/daniilshpak/personal-finance-devops/pull/33) |
+| Terraform validation | [Passed](https://github.com/daniilshpak/personal-finance-devops/actions/runs/50429301597) |
+| Rollback mode activation | [Passed](https://github.com/daniilshpak/personal-finance-devops/actions/runs/50426219509) |
+| Automated delivery restoration | [Passed](https://github.com/daniilshpak/personal-finance-devops/pull/92) |
 | CI/CD loop prevention | [Passed](https://github.com/daniilshpak/personal-finance-devops/actions/runs/48205920146) |
 | Self-healing and resource pruning | Passed |
 | Git-based rollback before CI optimization | [Passed](https://github.com/daniilshpak/personal-finance-devops/pull/34) ([Restoration](https://github.com/daniilshpak/personal-finance-devops/pull/35)) |
@@ -231,7 +239,7 @@ Both manual and scheduled security scans completed successfully for all three ap
 - The latest-revision check reduces deployment race conditions but does not provide an atomic deployment lock.
 - Scheduled vulnerability scans inspect desired images in Git rather than actual running containers.
 - Vulnerability remediation remains manual.
-- Rollback after CI optimization requires revalidation.
+- End-to-end Kubernetes rollback after CI optimization remains unverified.
 - Argo CD Application definitions are applied manually. An App of Apps approach could automate their management.
 - Database migrations must remain compatible with application rollback requirements.
 - Infrastructure changes are managed through Git and Argo CD after migration.
