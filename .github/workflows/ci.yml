@@ -51,6 +51,8 @@ jobs:
             if grep -Eq '^(server/|\.github/workflows/ci\.yml$)' <<< "$CHANGED_FILES"; then
               BACKEND=true
             fi
+          elif [[ "$(yq -r '.rollback.enabled' helm/finance/values-azure.yaml)" == "true" ]]; then
+            echo "Rollback mode enabled. Automatic image builds are paused."
           else
             FRONTEND_SHA=$(yq -r '.frontend.image.tag' helm/finance/values-azure.yaml)
             BACKEND_SHA=$(yq -r '.backend.image.tag' helm/finance/values-azure.yaml)
