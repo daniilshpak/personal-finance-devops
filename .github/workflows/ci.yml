@@ -250,10 +250,30 @@ jobs:
         working-directory: e2e
         run: npm test
 
+  terraform:
+    name: Terraform validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: hashicorp/setup-terraform@v3
+
+      - name: Check Terraform formatting
+        run: terraform fmt -check -recursive infrastructure/terraform
+
+      - name: Validate Terraform configurations
+        run: |
+          terraform -chdir=infrastructure/terraform/bootstrap init -backend=false
+          terraform -chdir=infrastructure/terraform/bootstrap validate
+          terraform -chdir=infrastructure/terraform/azure init -backend=false
+          terraform -chdir=infrastructure/terraform/azure validate
+
   docker-build:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    needs: [client, server, e2e, helm, changes]
+    needs: [client, server, e2e, helm, terraform, changes]
     if: needs.changes.outputs.build_required == 'true'
 
     permissions:
