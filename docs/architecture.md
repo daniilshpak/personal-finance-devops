@@ -121,7 +121,7 @@ flowchart TD
 
 ### Delivery Design
 
-- **Automated validation** — pull request checks and mandatory dependency and container vulnerability scanning.
+- **Automated validation** — pull request checks, Helm and Terraform validation, and mandatory dependency and container vulnerability scanning.
 - **Selective builds** — only affected application components are rebuilt.
 - **GitOps delivery** — automated image tag updates and continuous reconciliation through Argo CD.
 - **Ordered deployments** — database migrations complete before application workloads are updated.
