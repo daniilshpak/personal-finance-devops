@@ -46,15 +46,15 @@ I designed and implemented the end-to-end DevOps infrastructure for an existing 
 
 | Area | Result |
 | --- | --- |
-| [GitOps loop prevention](docs/gitops.md#gitops-loop-prevention) | **72% shorter workflow** — 4m 20s → 1m 14s for image-tag-only updates |
-| [Selective frontend builds](docs/gitops.md#docker-build-optimization) | **70% shorter build job** — 120s → 36s |
+| [Redundant build prevention](docs/gitops.md#gitops-loop-prevention) | **72% shorter workflow** — 4m 20s → 1m 14s by skipping unnecessary builds on GitOps updates |
+| [Selective image builds](docs/gitops.md#docker-build-optimization) | **70% shorter build job** — 120s → 36s when building only the frontend instead of all three images |
 | [Automated delivery](docs/gitops.md#8-validation-results) | Automated image publication, GitOps pull requests, and Argo CD synchronization |
 | [Azure performance](docs/load-testing.md#4-performance-results) | **82,970 requests with zero HTTP failures** — 345.66 requests/s and 91.91 ms p95 latency |
 | [Horizontal autoscaling](docs/load-testing.md#5-autoscaling-results) | **1–5 backend replicas**, including automatic scale-down |
 | [Security](docs/gitops.md#4-pipeline-security) | **All three application images** passed HIGH and CRITICAL vulnerability checks during validation. [Four dedicated workload identities](docs/azure-deployment.md#4-secret-management) enforce secret-level access. |
 | [Operational alerting](docs/architecture.md#observability-design) | Verified firing and resolved notifications through Telegram |
 
-> CI/CD improvements were measured during separate optimization stages. Performance results reflect a four-minute Azure load test against a single read-only endpoint rather than maximum system capacity.
+> CI/CD results compare execution times across different optimization stages of the project's own pipeline. Performance results reflect a four-minute Azure load test against a single read-only endpoint rather than maximum system capacity.
 
 <a name="nav-architecture"></a>
 
