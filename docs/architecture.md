@@ -4,14 +4,14 @@ The Personal Finance application runs on Azure Kubernetes Service (AKS), with in
 
 ## 1. Infrastructure Architecture
 ```mermaid
-%%{init: {"flowchart":{"nodeSpacing":32,"rankSpacing":18,"padding":9,"subGraphTitleMargin":{"bottom":18},"wrappingWidth":165}}}%%
+%%{init: {"flowchart":{"nodeSpacing":52,"rankSpacing":14,"padding":5,"subGraphTitleMargin":{"bottom":18},"wrappingWidth":165}}}%%
 flowchart LR
     User["User"]
 
     subgraph Azure["Microsoft Azure"]
         LB["Azure Load<br/>Balancer"]
         LB --> Traefik
-        KV["Azure Key Vault"]
+        KV["Azure<br/>Key Vault"]
         DNS["Private DNS Zone<br/>VNet link"]
 
         subgraph VNet["VNet — 10.0.0.0/16"]
@@ -20,10 +20,10 @@ flowchart LR
                     Traefik["Traefik<br/>Ingress"]
                     FrontendService["Frontend<br/>Service"]
                     BackendService["Backend<br/>Service"]
-                    Frontend["React Frontend<br/>Nginx"]
+                    Frontend["React<br/>Frontend<br/>Nginx"]
                     Backend["Node.js<br/>Backend"]
                     HPA["HPA"]
-                    Migration["Database<br/>Migration Job"]
+                    Migration["Database<br/>Migration<br/>Job"]
                     CSI["Secrets Store<br/>CSI Driver"]
                     Secrets["Kubernetes<br/>Secrets"]
                     CertManager["cert-manager"]
@@ -41,7 +41,7 @@ flowchart LR
             end
 
             subgraph DBSubnet["DB Subnet — 10.0.2.0/24"]
-                PostgreSQL["Azure PostgreSQL<br/>Flexible Server"]
+                PostgreSQL["Azure<br/>PostgreSQL<br/>Flexible Server"]
             end
         end
 
@@ -52,28 +52,28 @@ flowchart LR
     end
 
     User -->|HTTPS| LB
-    Terraform["Terraform<br/>provisions Azure"] -.-> Azure
+    Terraform["Terraform<br/>provisions<br/>Azure"] -.-> Azure
     style Azure fill:#182332,stroke:#657991,color:#f1f5f9
     style VNet fill:#1e3045,stroke:#708dac,color:#f1f5f9
     style AKSSubnet fill:#213950,stroke:#7598b6,color:#f1f5f9
     style DBSubnet fill:#213950,stroke:#7598b6,color:#f1f5f9
     style AKS fill:#16293f,stroke:#6395bd,color:#f1f5f9
-    style Frontend fill:#254766,stroke:#729fc5,color:#f1f5f9
-    style Backend fill:#254766,stroke:#729fc5,color:#f1f5f9
-    style Traefik fill:#164944,stroke:#62ada5,color:#f1f5f9
-    style PostgreSQL fill:#45345e,stroke:#ac91cb,color:#f1f5f9
-    style Secrets fill:#563b28,stroke:#cd996a,color:#f1f5f9
-    style KV fill:#563b28,stroke:#cd996a,color:#f1f5f9
-    style User fill:#2b3542,stroke:#8999ad,color:#f1f5f9
-    style LB fill:#2b3542,stroke:#8999ad,color:#f1f5f9
-    style DNS fill:#2b3542,stroke:#8999ad,color:#f1f5f9
-    style HPA fill:#2b3542,stroke:#8999ad,color:#f1f5f9
-    style Migration fill:#2b3542,stroke:#8999ad,color:#f1f5f9
-    style CSI fill:#2b3542,stroke:#8999ad,color:#f1f5f9
-    style CertManager fill:#2b3542,stroke:#8999ad,color:#f1f5f9
-    style Terraform fill:#2b3542,stroke:#8999ad,color:#f1f5f9
-    style FrontendService fill:#2b3542,stroke:#8999ad,color:#f1f5f9
-    style BackendService fill:#2b3542,stroke:#8999ad,color:#f1f5f9
+    style Frontend fill:#254766,stroke:#729fc5,color:#f1f5f9,font-size:20px
+    style Backend fill:#254766,stroke:#729fc5,color:#f1f5f9,font-size:20px
+    style Traefik fill:#164944,stroke:#62ada5,color:#f1f5f9,font-size:20px
+    style PostgreSQL fill:#45345e,stroke:#ac91cb,color:#f1f5f9,font-size:20px
+    style Secrets fill:#563b28,stroke:#cd996a,color:#f1f5f9,font-size:20px
+    style KV fill:#563b28,stroke:#cd996a,color:#f1f5f9,font-size:20px
+    style User fill:#2b3542,stroke:#8999ad,color:#f1f5f9,font-size:20px
+    style LB fill:#2b3542,stroke:#8999ad,color:#f1f5f9,font-size:20px
+    style DNS fill:#2b3542,stroke:#8999ad,color:#f1f5f9,font-size:20px
+    style HPA fill:#2b3542,stroke:#8999ad,color:#f1f5f9,font-size:20px
+    style Migration fill:#2b3542,stroke:#8999ad,color:#f1f5f9,font-size:20px
+    style CSI fill:#2b3542,stroke:#8999ad,color:#f1f5f9,font-size:20px
+    style CertManager fill:#2b3542,stroke:#8999ad,color:#f1f5f9,font-size:20px
+    style Terraform fill:#2b3542,stroke:#8999ad,color:#f1f5f9,font-size:20px
+    style FrontendService fill:#2b3542,stroke:#8999ad,color:#f1f5f9,font-size:20px
+    style BackendService fill:#2b3542,stroke:#8999ad,color:#f1f5f9,font-size:20px
     linkStyle default stroke:#8195ab,stroke-width:1.6px
 ```
 
