@@ -4,26 +4,28 @@ The Personal Finance application runs on Azure Kubernetes Service (AKS), with in
 
 ## 1. Infrastructure Architecture
 ```mermaid
-flowchart TB
+%%{init: {"flowchart":{"nodeSpacing":24,"rankSpacing":32,"padding":9,"subGraphTitleMargin":{"bottom":18},"wrappingWidth":220}}}%%
+flowchart LR
     User["User"]
 
     subgraph Azure["Microsoft Azure"]
-        LB["Azure Load Balancer"]
+        LB["Azure Load<br/>Balancer"]
+        LB --> Traefik
         KV["Azure Key Vault"]
-        DNS["Private DNS Zone"]
+        DNS["Private DNS Zone<br/>linked to VNet"]
 
-        subgraph VNet["Virtual Network — 10.0.0.0/16"]
+        subgraph VNet["VNet — 10.0.0.0/16"]
             subgraph AKSSubnet["AKS Subnet — 10.0.1.0/24"]
                 subgraph AKS["Azure Kubernetes Service"]
-                    Traefik["Traefik Ingress Controller"]
-                    FrontendService["Frontend Service"]
-                    BackendService["Backend Service"]
-                    Frontend["React Frontend / Nginx"]
-                    Backend["Node.js Backend"]
-                    HPA["Horizontal Pod Autoscaler"]
-                    Migration["Database Migration Job"]
-                    CSI["Secrets Store CSI Driver"]
-                    Secrets["Kubernetes Secrets"]
+                    Traefik["Traefik<br/>Ingress"]
+                    FrontendService["Frontend<br/>Service"]
+                    BackendService["Backend<br/>Service"]
+                    Frontend["React Frontend<br/>Nginx"]
+                    Backend["Node.js<br/>Backend"]
+                    HPA["HPA"]
+                    Migration["Database<br/>Migration Job"]
+                    CSI["Secrets Store<br/>CSI Driver"]
+                    Secrets["Kubernetes<br/>Secrets"]
                     CertManager["cert-manager"]
 
                     Traefik -->|"/"| FrontendService
@@ -31,27 +33,26 @@ flowchart TB
                     FrontendService --> Frontend
                     BackendService --> Backend
                     HPA -.->|Scales| Backend
-                    CSI -->|Synchronizes| Secrets
+                    CSI -->|Sync| Secrets
                     Secrets --> Backend
                     Secrets --> Migration
-                    CertManager -.->|Manages TLS certificates| Traefik
+                    CertManager -.->|TLS| Traefik
                 end
             end
 
             subgraph DBSubnet["Database Subnet — 10.0.2.0/24"]
-                PostgreSQL["Azure PostgreSQL Flexible Server"]
+                PostgreSQL["Azure PostgreSQL<br/>Flexible Server"]
             end
         end
 
-        LB --> Traefik
         Backend -->|TLS / TCP 5432| PostgreSQL
-        Migration -->|Schema migrations| PostgreSQL
-        DNS -.-|VNet Link| VNet
-        CSI -->|Authenticated secret retrieval| KV
+        Migration -->|Migrations| PostgreSQL
+        DNS -.- VNet
+        CSI -->|Workload Identity| KV
     end
 
     User -->|HTTPS| LB
-    Terraform["Terraform"] -.->|Provisions infrastructure| Azure
+    Terraform["Terraform<br/>provisions Azure"] -.-> Azure
 ```
 
 ### Infrastructure Design
@@ -75,48 +76,35 @@ AKS uses Azure CNI Overlay, with a separate address range for Kubernetes Pods.
 
 ## 2. CI/CD and GitOps Architecture
 ```mermaid
-flowchart TD
-    A["Developer"] --> B["Pull Request"]
-
+%%{init: {"flowchart":{"nodeSpacing":24,"rankSpacing":32,"padding":9,"wrappingWidth":130}}}%%
+flowchart LR
     subgraph CI["1. PR Validation"]
-        C["Change Detection & Validation"]
-        D["Build & Trivy Scan if Required"]
-        C --> D
+        direction TB
+        A[Developer] --> B[Pull Request]
+        B --> C[Detect changes & validate]
+        C --> D[Build & Trivy scan if required]
+        D -->|Checks pass| E[Merge to main]
     end
-
-    B --> C
-    D -->|Checks passed| E["Merge to Main"]
-
-    subgraph BUILD["2. Main Pipeline"]
-        F["Change Detection & Validation"]
-        G{"Build Required?"}
-        H["Selective Builds & Trivy Scan"]
-        F --> G
-        G -->|Yes| H
-        G -->|No| I["Skip Image Builds"]
-    end
-
-    E --> F
-    H -->|Publish images| J["GHCR"]
-
     subgraph GITOPS["3. GitOps Delivery"]
-        K["Update Helm Image Tags"]
-        L["Automated PR, Checks & Merge"]
-        K --> L
+        direction TB
+        K[Update Helm image tags] --> L[Automated PR, checks & merge]
     end
-
-    H -->|After publication| K
-    L -.->|GitOps-only update| F
-
+    subgraph BUILD["2. Main Pipeline"]
+        direction TB
+        F[Detect changes & validate] --> G{Build required?}
+        G -->|Yes| H[Selective build & Trivy scan]
+        G -->|No| I[Skip builds]
+        H -->|Publish| J[GHCR]
+    end
     subgraph CD["4. Continuous Delivery"]
-        M["Argo CD"]
-        N["AKS Workloads"]
-        M -->|Render & synchronize| N
+        direction TB
+        M["Argo CD<br/>Tracks main"] -->|Render & sync| N["AKS workloads<br/>Pull from GHCR"]
     end
-
-    E --> M
-    L --> M
-    N -.->|Pull images| J
+    CI --> BUILD
+    BUILD -->|Images published| GITOPS
+    GITOPS -.->|Tags only: skip builds| BUILD
+    GITOPS -->|Merged to main| CD
+    CI -.->|Helm changes on main| CD
 ```
 
 ### Delivery Design
