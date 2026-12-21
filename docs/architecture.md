@@ -4,15 +4,15 @@ The Personal Finance application runs on Azure Kubernetes Service (AKS), with in
 
 ## 1. Infrastructure Architecture
 ```mermaid
-%%{init: {"flowchart":{"nodeSpacing":32,"rankSpacing":18,"padding":9,"subGraphTitleMargin":{"bottom":18},"wrappingWidth":165}}}%%
-flowchart LR
+%%{init: {"flowchart":{"nodeSpacing":16,"rankSpacing":40,"padding":6,"subGraphTitleMargin":{"bottom":18},"wrappingWidth":165}}}%%
+flowchart TB
     User["User"]
 
     subgraph Azure["Microsoft Azure"]
         LB["Azure Load<br/>Balancer"]
         LB --> Traefik
-        KV["Azure Key Vault"]
-        DNS["Private DNS Zone<br/>VNet link"]
+        KV["Azure<br/>Key Vault"]
+        DNS["Private DNS<br/>Zone · VNet link"]
 
         subgraph VNet["VNet — 10.0.0.0/16"]
             subgraph AKSSubnet["AKS Subnet — 10.0.1.0/24"]
@@ -20,7 +20,7 @@ flowchart LR
                     Traefik["Traefik<br/>Ingress"]
                     FrontendService["Frontend<br/>Service"]
                     BackendService["Backend<br/>Service"]
-                    Frontend["React Frontend<br/>Nginx"]
+                    Frontend["React<br/>Frontend<br/>Nginx"]
                     Backend["Node.js<br/>Backend"]
                     HPA["HPA"]
                     Migration["Database<br/>Migration Job"]
@@ -45,14 +45,14 @@ flowchart LR
             end
         end
 
-        Backend -->|TLS / TCP<br/>5432| PostgreSQL
+        Backend -->|TLS / TCP 5432| PostgreSQL
         Migration --> PostgreSQL
         DNS -.- VNet
         KV -->|Secrets via<br/>Workload Identity| CSI
     end
 
     User -->|HTTPS| LB
-    Terraform["Terraform<br/>provisions Azure"] -.-> Azure
+    Terraform["Terraform<br/>provisions<br/>Azure"] -.-> Azure
     style Azure fill:#182332,stroke:#657991,color:#f1f5f9
     style VNet fill:#1e3045,stroke:#708dac,color:#f1f5f9
     style AKSSubnet fill:#213950,stroke:#7598b6,color:#f1f5f9
