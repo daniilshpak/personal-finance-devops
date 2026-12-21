@@ -4,7 +4,7 @@ The Personal Finance application runs on Azure Kubernetes Service (AKS), with in
 
 ## 1. Infrastructure Architecture
 ```mermaid
-%%{init: {"flowchart":{"nodeSpacing":24,"rankSpacing":32,"padding":9,"subGraphTitleMargin":{"bottom":18},"wrappingWidth":220}}}%%
+%%{init: {"flowchart":{"nodeSpacing":32,"rankSpacing":18,"padding":9,"subGraphTitleMargin":{"bottom":18},"wrappingWidth":165}}}%%
 flowchart LR
     User["User"]
 
@@ -12,11 +12,11 @@ flowchart LR
         LB["Azure Load<br/>Balancer"]
         LB --> Traefik
         KV["Azure Key Vault"]
-        DNS["Private DNS Zone<br/>linked to VNet"]
+        DNS["Private DNS Zone<br/>VNet link"]
 
         subgraph VNet["VNet — 10.0.0.0/16"]
             subgraph AKSSubnet["AKS Subnet — 10.0.1.0/24"]
-                subgraph AKS["Azure Kubernetes Service"]
+                subgraph AKS["AKS"]
                     Traefik["Traefik<br/>Ingress"]
                     FrontendService["Frontend<br/>Service"]
                     BackendService["Backend<br/>Service"]
@@ -40,19 +40,41 @@ flowchart LR
                 end
             end
 
-            subgraph DBSubnet["Database Subnet — 10.0.2.0/24"]
+            subgraph DBSubnet["DB Subnet — 10.0.2.0/24"]
                 PostgreSQL["Azure PostgreSQL<br/>Flexible Server"]
             end
         end
 
-        Backend -->|TLS / TCP 5432| PostgreSQL
-        Migration -->|Migrations| PostgreSQL
+        Backend -->|TLS / TCP<br/>5432| PostgreSQL
+        Migration --> PostgreSQL
         DNS -.- VNet
-        CSI -->|Workload Identity| KV
+        KV -->|Secrets via<br/>Workload Identity| CSI
     end
 
     User -->|HTTPS| LB
     Terraform["Terraform<br/>provisions Azure"] -.-> Azure
+    style Azure fill:#182332,stroke:#657991,color:#f1f5f9
+    style VNet fill:#1e3045,stroke:#708dac,color:#f1f5f9
+    style AKSSubnet fill:#213950,stroke:#7598b6,color:#f1f5f9
+    style DBSubnet fill:#213950,stroke:#7598b6,color:#f1f5f9
+    style AKS fill:#16293f,stroke:#6395bd,color:#f1f5f9
+    style Frontend fill:#254766,stroke:#729fc5,color:#f1f5f9
+    style Backend fill:#254766,stroke:#729fc5,color:#f1f5f9
+    style Traefik fill:#164944,stroke:#62ada5,color:#f1f5f9
+    style PostgreSQL fill:#45345e,stroke:#ac91cb,color:#f1f5f9
+    style Secrets fill:#563b28,stroke:#cd996a,color:#f1f5f9
+    style KV fill:#563b28,stroke:#cd996a,color:#f1f5f9
+    style User fill:#2b3542,stroke:#8999ad,color:#f1f5f9
+    style LB fill:#2b3542,stroke:#8999ad,color:#f1f5f9
+    style DNS fill:#2b3542,stroke:#8999ad,color:#f1f5f9
+    style HPA fill:#2b3542,stroke:#8999ad,color:#f1f5f9
+    style Migration fill:#2b3542,stroke:#8999ad,color:#f1f5f9
+    style CSI fill:#2b3542,stroke:#8999ad,color:#f1f5f9
+    style CertManager fill:#2b3542,stroke:#8999ad,color:#f1f5f9
+    style Terraform fill:#2b3542,stroke:#8999ad,color:#f1f5f9
+    style FrontendService fill:#2b3542,stroke:#8999ad,color:#f1f5f9
+    style BackendService fill:#2b3542,stroke:#8999ad,color:#f1f5f9
+    linkStyle default stroke:#8195ab,stroke-width:1.6px
 ```
 
 ### Infrastructure Design
@@ -81,18 +103,18 @@ flowchart LR
     subgraph CI["1. PR Validation"]
         direction TB
         A[Developer] --> B[Pull Request]
-        B --> C[Detect changes & validate]
-        C --> D[Build & Trivy scan if required]
+        B --> C[Detect changes<br/>and validate]
+        C --> D[Build + Trivy<br/>if required]
         D -->|Checks pass| E[Merge to main]
     end
     subgraph GITOPS["3. GitOps Delivery"]
         direction TB
-        K[Update Helm image tags] --> L[Automated PR, checks & merge]
+        K[Update Helm<br/>image tags] --> L[Automated PR<br/>checks & merge]
     end
     subgraph BUILD["2. Main Pipeline"]
         direction TB
-        F[Detect changes & validate] --> G{Build required?}
-        G -->|Yes| H[Selective build & Trivy scan]
+        F[Detect changes<br/>and validate] --> G{Build required?}
+        G -->|Yes| H[Selective build<br/>and Trivy scan]
         G -->|No| I[Skip builds]
         H -->|Publish| J[GHCR]
     end
@@ -105,6 +127,25 @@ flowchart LR
     GITOPS -.->|Tags only: skip builds| BUILD
     GITOPS -->|Merged to main| CD
     CI -.->|Helm changes on main| CD
+    style CI fill:#192637,stroke:#7287a0,color:#f1f5f9
+    style BUILD fill:#192637,stroke:#7287a0,color:#f1f5f9
+    style GITOPS fill:#192637,stroke:#7287a0,color:#f1f5f9
+    style CD fill:#192637,stroke:#7287a0,color:#f1f5f9
+    style A fill:#2b3542,stroke:#8999ad,color:#f1f5f9
+    style B fill:#2b3542,stroke:#8999ad,color:#f1f5f9
+    style C fill:#2b3542,stroke:#8999ad,color:#f1f5f9
+    style D fill:#2b3542,stroke:#8999ad,color:#f1f5f9
+    style E fill:#2b3542,stroke:#8999ad,color:#f1f5f9
+    style F fill:#2b3542,stroke:#8999ad,color:#f1f5f9
+    style G fill:#2b3542,stroke:#8999ad,color:#f1f5f9
+    style I fill:#2b3542,stroke:#8999ad,color:#f1f5f9
+    style H fill:#254766,stroke:#729fc5,color:#f1f5f9
+    style J fill:#254766,stroke:#729fc5,color:#f1f5f9
+    style K fill:#45345e,stroke:#ac91cb,color:#f1f5f9
+    style L fill:#45345e,stroke:#ac91cb,color:#f1f5f9
+    style M fill:#164944,stroke:#62ada5,color:#f1f5f9
+    style N fill:#164944,stroke:#62ada5,color:#f1f5f9
+    linkStyle default stroke:#8195ab,stroke-width:1.6px
 ```
 
 ### Delivery Design
@@ -147,6 +188,18 @@ flowchart LR
     KV -->|Telegram bot token via CSI| Alertmanager
     KV -->|Database password via CSI| PGExporter
     Prometheus -->|Stores time-series data| Storage
+    style Grafana fill:#164944,stroke:#62ada5,color:#f1f5f9
+    style Prometheus fill:#254766,stroke:#729fc5,color:#f1f5f9
+    style Backend fill:#254766,stroke:#729fc5,color:#f1f5f9
+    style PostgreSQL fill:#45345e,stroke:#ac91cb,color:#f1f5f9
+    style PGExporter fill:#45345e,stroke:#ac91cb,color:#f1f5f9
+    style KV fill:#563b28,stroke:#cd996a,color:#f1f5f9
+    style Alertmanager fill:#563b28,stroke:#cd996a,color:#f1f5f9
+    style Nodes fill:#2b3542,stroke:#8999ad,color:#f1f5f9
+    style KSM fill:#2b3542,stroke:#8999ad,color:#f1f5f9
+    style Telegram fill:#2b3542,stroke:#8999ad,color:#f1f5f9
+    style Storage fill:#2b3542,stroke:#8999ad,color:#f1f5f9
+    linkStyle default stroke:#8195ab,stroke-width:1.6px
 ```
 
 ### Observability Design
