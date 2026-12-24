@@ -30,7 +30,9 @@ Infrastructure automation, containerization, Kubernetes orchestration, secure CI
 
 ### 🎯 Project Scope
 
-> I designed and implemented the end-to-end DevOps infrastructure for an existing open-source personal finance application on Microsoft Azure. My work covered infrastructure automation, secure application delivery, observability, and performance optimization.
+I designed and implemented the **end-to-end DevOps infrastructure** for an existing open-source personal finance application on **Microsoft Azure**. My work covered infrastructure automation, secure application delivery, observability, and performance optimization.
+
+<br>
 
 ### 🧭 Quick Navigation
 
