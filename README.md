@@ -39,9 +39,9 @@ I designed and implemented the end-to-end DevOps infrastructure for an existing 
 <table>
   <thead>
     <tr>
-      <th width="250" align="center">Overview</th>
-      <th width="250" align="center">Infrastructure</th>
-      <th width="250" align="center">Operations</th>
+      <th width="350" align="center">Overview</th>
+      <th width="350" align="center">Infrastructure</th>
+      <th width="350" align="center">Operations</th>
     </tr>
   </thead>
   <tbody>
@@ -74,7 +74,7 @@ I designed and implemented the end-to-end DevOps infrastructure for an existing 
 
 <a name="nav-results"></a>
 
-## 📊 Key Results
+<p><strong>📊 Key Results</strong></p>
 
 | Area | Result |
 | --- | --- |
