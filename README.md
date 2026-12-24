@@ -7,21 +7,21 @@
   <a href="https://github.com/daniilshpak/personal-finance-devops/actions/workflows/security-scan.yml"><img src="https://github.com/daniilshpak/personal-finance-devops/actions/workflows/security-scan.yml/badge.svg?branch=main" height="20" alt="Security Scan Status"></a>
 </p>
 
-<h3>End-to-end DevOps implementation of a full-stack personal finance application on Microsoft Azure.</h3>
+<h3>End-to-end DevOps implementation for a personal finance application on Azure</h3>
 
-Infrastructure automation, containerization, Kubernetes orchestration, secure CI/CD, GitOps, observability, and operational reliability.
+Infrastructure as Code · Containerization · Kubernetes · CI/CD · GitOps · Observability
 
 <p>
-  <img src="https://img.shields.io/badge/Azure-0078D4?style=for-the-badge&logo=microsoftazure&logoColor=white" height="30" alt="Azure">
-  <img src="https://img.shields.io/badge/Terraform-844FBA?style=for-the-badge&logo=terraform&logoColor=white" height="30" alt="Terraform">
-  <img src="https://img.shields.io/badge/Kubernetes-326CE5?style=for-the-badge&logo=kubernetes&logoColor=white" height="30" alt="Kubernetes">
-  <img src="https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white" height="30" alt="Docker">
-  <img src="https://img.shields.io/badge/GitHub_Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white" height="30" alt="GitHub Actions">
-  <img src="https://img.shields.io/badge/Argo_CD-EF7B4D?style=for-the-badge&logo=argo&logoColor=white" height="30" alt="Argo CD">
-  <img src="https://img.shields.io/badge/Helm-0F1689?style=for-the-badge&logo=helm&logoColor=white" height="30" alt="Helm">
+  <img src="https://img.shields.io/badge/Azure-0078D4?style=for-the-badge&logo=microsoftazure&logoColor=white" height="25" alt="Azure">
+  <img src="https://img.shields.io/badge/Terraform-844FBA?style=for-the-badge&logo=terraform&logoColor=white" height="25" alt="Terraform">
+  <img src="https://img.shields.io/badge/Kubernetes-326CE5?style=for-the-badge&logo=kubernetes&logoColor=white" height="25" alt="Kubernetes">
+  <img src="https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white" height="25" alt="Docker">
+  <img src="https://img.shields.io/badge/GitHub_Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white" height="25" alt="GitHub Actions">
+  <img src="https://img.shields.io/badge/Argo_CD-EF7B4D?style=for-the-badge&logo=argo&logoColor=white" height="25" alt="Argo CD">
+  <img src="https://img.shields.io/badge/Helm-0F1689?style=for-the-badge&logo=helm&logoColor=white" height="25" alt="Helm">
   <br>
-  <img src="https://img.shields.io/badge/Prometheus-E6522C?style=for-the-badge&logo=prometheus&logoColor=white" height="30" alt="Prometheus">
-  <img src="https://img.shields.io/badge/Grafana-F46800?style=for-the-badge&logo=grafana&logoColor=white" height="30" alt="Grafana">
+  <img src="https://img.shields.io/badge/Prometheus-E6522C?style=for-the-badge&logo=prometheus&logoColor=white" height="25" alt="Prometheus">
+  <img src="https://img.shields.io/badge/Grafana-F46800?style=for-the-badge&logo=grafana&logoColor=white" height="25" alt="Grafana">
 </p>
 
 </div>
@@ -30,13 +30,18 @@ Infrastructure automation, containerization, Kubernetes orchestration, secure CI
 
 ### 🎯 Project Scope
 
-I designed and implemented the end-to-end DevOps infrastructure for an existing open-source personal finance application on Microsoft Azure. My work covered infrastructure automation, secure application delivery, observability, and performance optimization.
+I designed and implemented the **end-to-end DevOps infrastructure** for an existing open-source personal finance application on **Microsoft Azure**. My work covered infrastructure automation, secure application delivery, observability, and performance optimization.
 
 ### 🧭 Quick Navigation
 
-**[Key Results](#nav-results) · [Architecture](#nav-architecture) · [Technology Stack](#nav-technology-stack) · [CI/CD & GitOps](#nav-cicd-gitops) · [Kubernetes](#nav-kubernetes-deployment)**
+**Overview**<br>
+[Key Results](#nav-results) · [Architecture](#nav-architecture) · [Technology Stack](#nav-technology-stack) · [Documentation](#nav-documentation)
 
-**[Security](#nav-security) · [Observability](#nav-observability) · [Performance](docs/load-testing.md) · [Deployment](#nav-deployment) · [Troubleshooting](docs/troubleshooting.md) · [Documentation](#nav-documentation)**
+**Infrastructure**<br>
+[CI/CD & GitOps](#nav-cicd-gitops) · [Kubernetes](#nav-kubernetes-deployment) · [Security](#nav-security) · [Deployment](#nav-deployment)
+
+**Operations**<br>
+[Observability](#nav-observability) · [Performance](docs/load-testing.md) · [Troubleshooting](docs/troubleshooting.md) · [Autoscaling](docs/load-testing.md#5-autoscaling-results)
 
 ---
 
