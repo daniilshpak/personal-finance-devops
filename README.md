@@ -7,9 +7,9 @@
   <a href="https://github.com/daniilshpak/personal-finance-devops/actions/workflows/security-scan.yml"><img src="https://github.com/daniilshpak/personal-finance-devops/actions/workflows/security-scan.yml/badge.svg?branch=main" height="20" alt="Security Scan Status"></a>
 </p>
 
-<h3>End-to-end DevOps implementation of a full-stack personal finance application on Microsoft Azure.</h3>
+<h3>End-to-end DevOps implementation for a personal finance application on Azure</h3>
 
-Infrastructure automation, containerization, Kubernetes orchestration, secure CI/CD, GitOps, observability, and operational reliability.
+Infrastructure as Code · Containerization · Kubernetes · CI/CD · GitOps · Observability
 
 <p>
   <img src="https://img.shields.io/badge/Azure-0078D4?style=for-the-badge&logo=microsoftazure&logoColor=white" height="30" alt="Azure">
