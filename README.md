@@ -34,47 +34,20 @@ I designed and implemented the end-to-end DevOps infrastructure for an existing 
 
 ### 🧭 Quick Navigation
 
-<div align="center">
+**Overview**<br>
+[Key Results](#nav-results) · [Architecture](#nav-architecture) · [Technology Stack](#nav-technology-stack) · [Documentation](#nav-documentation)
 
-<table>
-  <thead>
-    <tr>
-      <th width="350" align="center">Overview</th>
-      <th width="350" align="center">Infrastructure</th>
-      <th width="350" align="center">Operations</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td align="center"><a href="#nav-results">Key Results</a></td>
-      <td align="center"><a href="#nav-cicd-gitops">CI/CD &amp; GitOps</a></td>
-      <td align="center"><a href="#nav-observability">Observability</a></td>
-    </tr>
-    <tr>
-      <td align="center"><a href="#nav-architecture">Architecture</a></td>
-      <td align="center"><a href="#nav-kubernetes-deployment">Kubernetes</a></td>
-      <td align="center"><a href="docs/load-testing.md">Performance</a></td>
-    </tr>
-    <tr>
-      <td align="center"><a href="#nav-technology-stack">Technology Stack</a></td>
-      <td align="center"><a href="#nav-security">Security</a></td>
-      <td align="center"><a href="docs/troubleshooting.md">Troubleshooting</a></td>
-    </tr>
-    <tr>
-      <td align="center"><a href="#nav-documentation">Documentation</a></td>
-      <td align="center"><a href="#nav-deployment">Deployment</a></td>
-      <td align="center"><a href="docs/load-testing.md#5-autoscaling-results">Autoscaling</a></td>
-    </tr>
-  </tbody>
-</table>
+**Infrastructure**<br>
+[CI/CD & GitOps](#nav-cicd-gitops) · [Kubernetes](#nav-kubernetes-deployment) · [Security](#nav-security) · [Deployment](#nav-deployment)
 
-</div>
+**Operations**<br>
+[Observability](#nav-observability) · [Performance](docs/load-testing.md) · [Troubleshooting](docs/troubleshooting.md) · [Autoscaling](docs/load-testing.md#5-autoscaling-results)
 
 ---
 
 <a name="nav-results"></a>
 
-<p><strong>📊 Key Results</strong></p>
+## 📊 Key Results
 
 | Area | Result |
 | --- | --- |
