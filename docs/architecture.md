@@ -222,7 +222,7 @@ Prometheus retains metrics for seven days using persistent storage. Monitoring c
 
 <p align="center"><em>Controlled integration test demonstrating firing and resolved notifications.</em></p>
 
-See the [Alertmanager configuration example](examples/alertmanager-config.yaml). A valid Telegram chat ID is required before use.
+See the [Alertmanager configuration example](examples/alertmanager-config.yaml).
 
 ## 4. Security and Operational Safeguards
 
