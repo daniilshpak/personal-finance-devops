@@ -1,5 +1,5 @@
 # Build stage
-FROM node:22-alpine AS builder
+FROM node:25-alpine AS builder
 
 WORKDIR /app/
 
@@ -12,7 +12,7 @@ RUN npx prisma generate
 
 
 # Migration stage
-FROM node:22-alpine AS migration
+FROM node:25-alpine AS migration
 
 WORKDIR /app/
 
@@ -40,7 +40,7 @@ RUN npm prune --omit=dev
 
 
 # Runtime stage
-FROM node:22-alpine AS runtime
+FROM node:25-alpine AS runtime
 
 # Apply available OS security patches and remove unused npm tooling.
 RUN apk upgrade --no-cache && \
