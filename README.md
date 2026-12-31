@@ -41,7 +41,7 @@ I designed and implemented the **end-to-end DevOps infrastructure** for an exist
 [CI/CD & GitOps](#nav-cicd-gitops) · [Kubernetes](#nav-kubernetes-deployment) · [Security](#nav-security) · [Deployment](#nav-deployment)
 
 **Operations**<br>
-[Observability](#nav-observability) · [Performance](docs/load-testing.md) · [Troubleshooting](docs/troubleshooting.md) · [Autoscaling](docs/load-testing.md#5-autoscaling-results)
+[Observability & Reliability](#nav-observability) · [Performance](docs/load-testing.md) · [Troubleshooting](docs/troubleshooting.md) · [Autoscaling](docs/load-testing.md#5-autoscaling-results)
 
 ---
 
@@ -151,7 +151,7 @@ Security is integrated across infrastructure, application delivery, and runtime 
 
 <a name="nav-observability"></a>
 
-## 📈 Observability
+## 📈 Observability & Reliability
 
 Prometheus collects and stores application and infrastructure metrics, Grafana provides visualization, and Alertmanager delivers notifications through Telegram. Load testing validated backend performance and horizontal autoscaling.
 
